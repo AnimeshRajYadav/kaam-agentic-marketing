@@ -1,0 +1,26 @@
+# Secrets — never commit. Templates (.env.example) are fine.
+.env
+.env.local
+**/.env
+**/.env.local
+.mcp.json
+
+# Run outputs — generated per client, regenerated on every run
+**/memory/*.json
+**/findings/
+**/last_run*.xml
+**/examples/*_results.json
+shared/slack_uploads/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.log

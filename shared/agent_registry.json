@@ -1,0 +1,57 @@
+{
+  "agents": {
+    "lumen": {
+      "folder": "../brand_strategy_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use lumen",
+      "intake_suffix": "intake",
+      "status": "active"
+    },
+    "scribe": {
+      "folder": "../website_copy_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use scribe",
+      "intake_suffix": "copy_intake",
+      "status": "active"
+    },
+    "signal": {
+      "folder": "../seo_content_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use signal",
+      "intake_suffix": "seo_intake",
+      "status": "active"
+    },
+    "buzz": {
+      "folder": "../social_media_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use buzz",
+      "intake_suffix": "social_intake",
+      "status": "active"
+    },
+    "spark": {
+      "folder": "../ad_creative_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use spark",
+      "intake_suffix": "ads_intake",
+      "status": "active"
+    },
+    "reach": {
+      "folder": "../sales_outreach_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use reach",
+      "intake_suffix": "outreach_intake",
+      "status": "active"
+    },
+    "atelier": {
+      "folder": "../atelier_agent_starter",
+      "script": "agent.py",
+      "trigger": "lets use atelier",
+      "intake_suffix": "design_intake",
+      "status": "active",
+      "added": "2026-05-28",
+      "role": "Design System Agent — 8th agent, runs last after all marketing agents",
+      "requires_upstream": ["lumen", "scribe", "signal"],
+      "optional_upstream": ["buzz", "spark", "reach"]
+    }
+  }
+}

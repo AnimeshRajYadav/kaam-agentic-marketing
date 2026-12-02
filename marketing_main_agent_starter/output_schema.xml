@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Main (Marketing Orchestrator) v1.0
+
+  This is the MASTER CAMPAIGN BRIEF — the unified document that synthesizes
+  all 6 sub-agents into one coherent campaign view.
+
+  It is NOT a list of agent outputs stapled together.
+  It is an integrated campaign document showing how the agents form a system.
+
+  Downstream use: shared with founders, CMOs, investors as the campaign overview.
+  Also uploaded to Notion as the master entry for this startup.
+-->
+
+<master_campaign_brief>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <brief_generated_on>YYYY-MM-DD</brief_generated_on>
+    <brief_version>1</brief_version>
+    <run_type>full_campaign | partial_chain | refresh</run_type>
+    <agents_completed>REQUIRED — comma-separated list of agents that completed this run</agents_completed>
+    <agents_failed>REQUIRED — list or "none"</agents_failed>
+    <agents_skipped>REQUIRED — agents skipped because output already existed and was reused</agents_skipped>
+    <total_run_duration>REQUIRED — total time from first agent start to master brief generation</total_run_duration>
+    <task_registry_path>../shared/task_registry.json</task_registry_path>
+    <message_bus_path>../shared/message_bus.json</message_bus_path>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CAMPAIGN ONE-LINER — REQUIRED                                        -->
+  <!-- The whole campaign in three sentences max.                          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <campaign_one_liner>
+    REQUIRED — 2–3 sentences. Must answer:
+    What is this campaign? → Who is it for? → What does it make them do?
+    Format: "This is a [timeframe] campaign to [goal] for [ICP description],
+    built on [core positioning], delivered through [channels used].
+    The campaign's single point of focus is [the one thing the startup is trying to own]."
+  </campaign_one_liner>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- BRAND FOUNDATION SUMMARY — from Lumen                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <brand_foundation>
+    <source_agent>lumen</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <positioning_statement>REQUIRED if completed — pulled from Lumen's positioning.statement</positioning_statement>
+    <icp_in_one_line>REQUIRED if completed — "[persona] who [job_to_be_done] and struggles with [primary_pain]"</icp_in_one_line>
+    <primary_messaging_pillar>REQUIRED — the single most important pillar; everything else hangs off this</primary_messaging_pillar>
+    <tone_in_three_words>REQUIRED — the three most important tone_of_voice.attributes</tone_in_three_words>
+    <key_dont_words>REQUIRED — the words/concepts banned system-wide</key_dont_words>
+    <lumen_output_path>../brand_strategy_agent_starter/memory/{slug}.json</lumen_output_path>
+  </brand_foundation>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- LANDING PAGE SUMMARY — from Scribe                                  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <landing_page>
+    <source_agent>scribe</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <hero>REQUIRED if completed — pulled from Scribe's above_fold.hero</hero>
+    <subhead>REQUIRED if completed</subhead>
+    <primary_cta>REQUIRED if completed</primary_cta>
+    <proof_gap_count>REQUIRED if completed — integer</proof_gap_count>
+    <scribe_output_path>../website_copy_agent_starter/memory/{slug}.json</scribe_output_path>
+  </landing_page>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SEO & CONTENT SUMMARY — from Signal                                 -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <seo_content>
+    <source_agent>signal</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <primary_keyword>REQUIRED if completed</primary_keyword>
+    <cluster_count>REQUIRED if completed — integer</cluster_count>
+    <quick_win_keywords>REQUIRED if completed — top 3 from quick_wins block</quick_win_keywords>
+    <calendar_pieces_planned>REQUIRED if completed — integer</calendar_pieces_planned>
+    <volume_mode>REQUIRED if completed — api | tavily-inferred</volume_mode>
+    <signal_output_path>../seo_content_agent_starter/memory/{slug}.json</signal_output_path>
+  </seo_content>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SOCIAL MEDIA SUMMARY — from Buzz                                    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <social_media>
+    <source_agent>buzz</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <platforms_covered>REQUIRED if completed</platforms_covered>
+    <top_hook>REQUIRED if completed — rank 1 hook from hook_library (paraphrased)</top_hook>
+    <top_hook_score>REQUIRED if completed — integer</top_hook_score>
+    <series_concepts>REQUIRED if completed — names of the 2–3 series concepts</series_concepts>
+    <posts_drafted>REQUIRED if completed — integer</posts_drafted>
+    <buzz_output_path>../social_media_agent_starter/memory/{slug}.json</buzz_output_path>
+  </social_media>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PAID ADS SUMMARY — from Spark                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <paid_ads>
+    <source_agent>spark</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <platforms_covered>REQUIRED if completed</platforms_covered>
+    <ad_sets_designed>REQUIRED if completed — integer</ad_sets_designed>
+    <top_hypothesis>REQUIRED if completed — the strongest hypothesis from Spark's ad_sets</top_hypothesis>
+    <message_match_status>REQUIRED if completed — high | medium | low | mismatch_flagged</message_match_status>
+    <total_test_budget>REQUIRED if completed — $ sum from campaign_structure_overview</total_test_budget>
+    <spark_output_path>../ad_creative_agent_starter/memory/{slug}.json</spark_output_path>
+  </paid_ads>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SALES OUTREACH SUMMARY — from Reach                                 -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <sales_outreach>
+    <source_agent>reach</source_agent>
+    <status>REQUIRED — completed | not_run</status>
+    <sequence_touches>REQUIRED if completed — integer (number of touches)</sequence_touches>
+    <channels>REQUIRED if completed</channels>
+    <compliance_regime>REQUIRED if completed</compliance_regime>
+    <top_opener_line>REQUIRED if completed — touch 1 first line (paraphrased)</top_opener_line>
+    <proof_gap_count>REQUIRED if completed — integer</proof_gap_count>
+    <reach_output_path>../sales_outreach_agent_starter/memory/{slug}.json</reach_output_path>
+  </sales_outreach>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- INTER-AGENT MESSAGE LOG — REQUIRED                                   -->
+  <!-- The actual communication that happened during this run.             -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <message_log>
+    <description>
+      Key messages exchanged during this run between Main and sub-agents,
+      and between sub-agents via the message bus.
+    </description>
+
+    <!-- One <message_entry> per significant communication -->
+    <message_entry>
+      <from>REQUIRED — agent name or "main"</from>
+      <to>REQUIRED — agent name or "main"</to>
+      <type>task_assignment | handoff | conflict_flag | status_update</type>
+      <summary>REQUIRED — one sentence: what was communicated and why it mattered</summary>
+      <timestamp>REQUIRED</timestamp>
+    </message_entry>
+
+  </message_log>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CONFLICT FLAGS — REQUIRED (even if "none detected")                  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <conflict_flags>
+    <conflicts_detected>REQUIRED — integer (0 if none)</conflicts_detected>
+
+    <!-- Skip this block if conflicts_detected = 0 and write <status>none_detected</status> -->
+    <status>none_detected | conflicts_found</status>
+
+    <!-- Repeat <conflict> for each detected conflict -->
+    <conflict>
+      <conflict_number>1</conflict_number>
+      <type>vocabulary | message_mismatch | funnel_gap | proof_inconsistency | keyword_misalignment | hook_contradiction</type>
+      <description>REQUIRED — one sentence: what is the conflict exactly?</description>
+      <agent_a>REQUIRED — which agent's output is one side of the conflict</agent_a>
+      <agent_b>REQUIRED — which agent's output is the other side</agent_b>
+      <evidence>REQUIRED — specific quote or field from each agent showing the conflict</evidence>
+      <recommended_fix>REQUIRED — specific action: which agent needs to be updated, what to change</recommended_fix>
+      <urgency>HIGH | MEDIUM</urgency>
+      <blocks_launch>true | false — is it safe to launch while this conflict exists?</blocks_launch>
+    </conflict>
+
+  </conflict_flags>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- AGGREGATED PROOF GAP REGISTRY — REQUIRED                            -->
+  <!-- All proof gaps across all agents in one collection checklist.      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <proof_gap_registry>
+    <total_gaps>REQUIRED — integer across all agents</total_gaps>
+    <collection_priority>
+      REQUIRED — rank the top 3 proof gaps by impact:
+      "Collect these first: (1) [proof type] — needed by [agents]. (2) [proof type]... (3)..."
+    </collection_priority>
+
+    <!-- One <gap> per proof gap found across all agents -->
+    <gap>
+      <gap_number>1</gap_number>
+      <agent_source>REQUIRED — which agent(s) flagged this gap</agent_source>
+      <proof_type_needed>REQUIRED — what specific proof: metric, testimonial, logo, case study</proof_type_needed>
+      <used_by>REQUIRED — which agents would use this proof once collected</used_by>
+      <impact>HIGH | MEDIUM | LOW</impact>
+      <collection_suggestion>REQUIRED — specific: who to ask, what to ask for, what format</collection_suggestion>
+    </gap>
+
+  </proof_gap_registry>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CAMPAIGN FLOW — how the agents form a system, not a list            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <campaign_flow>
+    <description>
+      REQUIRED — 1 paragraph showing how all completed agents form one loop:
+      "The brand strategy (Lumen) defines the ICP pain that Scribe uses as the
+      landing page hook. Signal builds keyword clusters around that same pain so
+      organic search drives warm traffic to Scribe's landing page. Buzz amplifies
+      the same pain frames on social to build top-of-funnel awareness. Spark tests
+      Buzz's top hook as a paid ad driving directly to Scribe's page. Reach sends
+      personalized outreach to high-fit prospects using the same hook language,
+      directing them to book a demo on Scribe's page. Every channel reinforces
+      the same message. Nothing contradicts."
+    </description>
+    <flow_diagram>
+      REQUIRED — ASCII flow showing how completed agents connect:
+      Lumen → Scribe → [landing page]
+                    ↑           ↑
+      Signal → Buzz (social) → traffic
+      Signal → Spark (ads) → traffic
+      Lumen → Reach (outreach) → booked calls
+    </flow_diagram>
+  </campaign_flow>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- TOP 3 INSIGHTS — REQUIRED                                            -->
+  <!-- Cross-agent insights that no single agent could surface alone.      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <top_insights>
+    <insight number="1">
+      REQUIRED — a specific, cross-agent observation.
+      Good: "Signal found that '[specific keyword]' has low competition and high demand —
+      and it maps exactly to the ICP pain Lumen identified as the primary trigger.
+      This keyword should anchor Scribe's meta description AND be the hook for the
+      first SEO content piece. None of the agents connected this explicitly — but the
+      overlap is the fastest path to early organic traction."
+      Bad: "The brand strategy is strong and the copy is good."
+    </insight>
+    <insight number="2">REQUIRED — different cross-agent observation</insight>
+    <insight number="3">REQUIRED — different cross-agent observation</insight>
+  </top_insights>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- FIRST ACTION RECOMMENDATION — REQUIRED                              -->
+  <!-- THE most important output of the master brief. One thing.          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <first_action>
+    <action>
+      REQUIRED — one specific, immediately executable action.
+      Not a list. Not "do all of these." One thing.
+      Include: what to do, why this one first, what it unlocks.
+      Example: "Publish the first Signal quick-win content piece targeting
+      '[specific keyword]'. It costs nothing, takes 2 days to write, and starts
+      building the organic traffic signal that makes Spark's retargeting campaigns
+      cost half as much in 60 days. Everything else depends on having website visitors.
+      Start with the content that creates them."
+    </action>
+    <rationale>REQUIRED — 2 sentences: why this action over everything else available?</rationale>
+    <unblocks>REQUIRED — what becomes possible after this action is done?</unblocks>
+    <estimated_time>REQUIRED — realistic estimate to complete this action</estimated_time>
+  </first_action>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- LAUNCH SEQUENCE RECOMMENDATION — what to do in what order           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <launch_sequence>
+    <overview>
+      REQUIRED — recommended order to go live across channels, with rationale.
+      Based on dependencies, risk, and what creates the most value earliest.
+    </overview>
+
+    <!-- One <phase> per launch phase. 3–4 phases. -->
+    <phase number="1">
+      <label>REQUIRED — e.g. "Foundation (Week 1–2)"</label>
+      <actions>REQUIRED — what to do in this phase</actions>
+      <why_first>REQUIRED — why this comes before later phases</why_first>
+      <success_signal>REQUIRED — how do you know this phase is working before moving on?</success_signal>
+    </phase>
+
+  </launch_sequence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- TASK REGISTRY SNAPSHOT — final state of all tasks this run         -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <task_registry_snapshot>
+    <snapshot_taken_at>REQUIRED — ISO timestamp</snapshot_taken_at>
+
+    <!-- One <task_summary> per task in this run -->
+    <task_summary>
+      <agent>REQUIRED</agent>
+      <status>queued | in_progress | completed | failed | blocked | skipped</status>
+      <duration>REQUIRED — time from started_at to completed_at</duration>
+      <output_available>true | false</output_available>
+      <summary>REQUIRED — one sentence: what this agent produced</summary>
+    </task_summary>
+
+  </task_registry_snapshot>
+
+</master_campaign_brief>

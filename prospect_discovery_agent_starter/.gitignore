@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+last_run.xml
+memory/*.json
+findings/*.md
+findings/*.csv
+!memory/.gitkeep
+!findings/.gitkeep

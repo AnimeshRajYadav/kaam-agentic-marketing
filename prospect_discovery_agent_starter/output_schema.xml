@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Scout (Prospect Discovery & Lead Scoring Agent) v1.0
+  Added 2026-05-29 as the 9th sub-agent in the Marketing Department.
+
+  This file defines the exact XML shape agent.py must produce and save.
+  Downstream agent (Reach) parses this file to build per-prospect sequences.
+  CSV exporter parses this file to generate Apollo-compatible CSV.
+
+  CRITICAL DATA RULES:
+  - email: ONLY present if Apollo returned a value AND it passes format regex.
+           Otherwise "unknown" with <flags>email_missing</flags>.
+  - linkedin_url: ONLY present if format-valid (linkedin.com/in/{handle}).
+                  Otherwise "unknown" with <flags>linkedin_url_invalid</flags>.
+  - trigger_event: ONLY present if Tavily returned a real source with date.
+                   Otherwise type="none" with all sub-fields null.
+  - score: deterministic 0-10 with rationale text.
+
+  No fabricated prospects. No invented emails. No imagined trigger events.
+-->
+
+<prospect_list>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <scout_version>1</scout_version>
+    <upstream_lumen_version>REQUIRED — from Lumen meta</upstream_lumen_version>
+    <apollo_used>true | false</apollo_used>
+    <tavily_used>true | false</tavily_used>
+    <hubspot_used>true | false</hubspot_used>
+    <volume_cap>integer — from intake Q2</volume_cap>
+    <icp_filters_applied>brief summary of filters used: geo, company size, funding stage, job titles</icp_filters_applied>
+    <trigger_priorities>e.g., funding,hiring,pmf — comma-separated from intake</trigger_priorities>
+    <freshness_note>Apollo + Tavily results reflect data as of {date}. Re-run Scout monthly to refresh trigger signals.</freshness_note>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ICP FILTERS USED — REQUIRED                                          -->
+  <!-- Pre-built Apollo payload for traceability + reproducibility.        -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <icp_filters_used>
+    <person_titles>comma-separated job titles from Lumen ICP + intake</person_titles>
+    <person_locations>comma-separated countries / regions</person_locations>
+    <organization_num_employees_ranges>e.g., "1,10|11,50"</organization_num_employees_ranges>
+    <organization_industry_tag_ids>Apollo industry tag IDs, comma-separated</organization_industry_tag_ids>
+    <person_seniorities>e.g., "c_suite,founder"</person_seniorities>
+    <funding_stage_filter>e.g., "seed,series_a"</funding_stage_filter>
+    <total_apollo_results_available>integer — Apollo's pagination total</total_apollo_results_available>
+    <total_returned_after_dedupe_and_cap>integer — actual prospects in this output</total_returned_after_dedupe_and_cap>
+  </icp_filters_used>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PROSPECTS — REQUIRED (one per surfaced candidate)                    -->
+  <!-- Ranked 1..N by total score descending.                              -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <prospects>
+
+    <!-- Repeat <prospect> for each scored candidate. -->
+    <prospect>
+      <rank>1</rank>
+
+      <name>REQUIRED — full name "First Last"</name>
+      <first_name>REQUIRED</first_name>
+      <last_name>REQUIRED</last_name>
+
+      <email>REQUIRED — valid format OR "unknown"</email>
+      <linkedin_url>REQUIRED — https://www.linkedin.com/in/{handle} OR "unknown"</linkedin_url>
+
+      <job_title>REQUIRED — Apollo's title field, verbatim</job_title>
+      <job_function>OPTIONAL — Apollo's normalized function (e.g., "engineering", "founder")</job_function>
+      <seniority>OPTIONAL — Apollo's seniority bucket (e.g., "c_suite", "founder")</seniority>
+
+      <company_name>REQUIRED</company_name>
+      <company_website>OPTIONAL</company_website>
+      <company_size>REQUIRED — e.g., "11-50" (Apollo's bucket)</company_size>
+      <company_industry>REQUIRED — Apollo's industry label</company_industry>
+      <company_funding_stage>OPTIONAL — e.g., "seed", "series_a" (if Apollo enrichment available)</company_funding_stage>
+      <company_country>REQUIRED — ISO country name</company_country>
+      <company_city>OPTIONAL</company_city>
+
+      <trigger_event>
+        <type>REQUIRED — funding | hiring | pmf | partnership | press | none</type>
+        <detail>REQUIRED — one-sentence description (or "No trigger detected in 180-day window")</detail>
+        <source>REQUIRED — URL (Crunchbase, TechCrunch, LinkedIn post, etc.) or "n/a"</source>
+        <date>REQUIRED — ISO YYYY-MM-DD or "n/a"</date>
+        <recency_days>REQUIRED — integer days from generated_on, or null for type=none</recency_days>
+      </trigger_event>
+      <additional_triggers>
+        OPTIONAL — if multiple triggers found, list secondary ones here for context.
+      </additional_triggers>
+
+      <score>
+        <icp_fit>0-3</icp_fit>
+        <trigger_recency>0-3</trigger_recency>
+        <contactability>0-2</contactability>
+        <brand_interaction>0-2</brand_interaction>
+        <total>0-10</total>
+        <rationale>
+          REQUIRED — 1-2 sentence per-prospect explanation. Must cite SPECIFIC fields:
+          which job_title matched, which trigger date drove recency, which contact
+          channels are available. Generic rationale rejected.
+        </rationale>
+      </score>
+
+      <hubspot_status>REQUIRED — not_in_hubspot | existing_contact | existing_deal | dedupe_skipped</hubspot_status>
+      <source>REQUIRED — apollo | tavily | hubspot | manual</source>
+
+      <suggested_touch_1_subject>
+        OPTIONAL — a per-prospect subject line draft Reach can use (or refine).
+        E.g. "Congrats on Acme Cloud's Series A — quick thought".
+      </suggested_touch_1_subject>
+
+      <flags>
+        OPTIONAL — comma-separated quality flags:
+        email_missing | email_invalid_format | linkedin_url_invalid |
+        trigger_stale_>180d | verify_before_send | existing_deal_warm |
+        recommended_neverbounce_check
+      </flags>
+    </prospect>
+
+    <!-- Add more prospects, ranked 2..N -->
+
+  </prospects>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SUMMARY — REQUIRED                                                   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <summary>
+    <total_returned>integer</total_returned>
+    <total_with_high_score>integer — count where score.total >= 8</total_with_high_score>
+    <total_with_medium_score>integer — 5-7</total_with_medium_score>
+    <total_with_low_score>integer — &lt; 5</total_with_low_score>
+    <dedupe_excluded>integer — how many were excluded as existing HubSpot contacts</dedupe_excluded>
+    <distribution>
+      score_8_10: X
+      score_5_7: Y
+      score_0_4: Z
+    </distribution>
+    <trigger_distribution>
+      funding: X
+      hiring: Y
+      pmf: Z
+      none: W
+    </trigger_distribution>
+    <recommended_send_order>
+      brief 1-2 sentence recommendation — e.g., "Send top 10 (score >= 8) first; warm-up Gmail before batch 2"
+    </recommended_send_order>
+  </summary>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- HANDOFF TO REACH — REQUIRED                                          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <handoff>
+    <for_agent name="Sales Outreach Agent (Reach)">
+      <prospect_list_ready>true | false</prospect_list_ready>
+      <approved_prospect_count>integer — number of prospects flagged for Reach intake</approved_prospect_count>
+      <merge_field_mapping>
+        First_Name = prospect.first_name
+        Last_Name = prospect.last_name
+        Company = prospect.company_name
+        Trigger_Detail = prospect.trigger_event.detail
+        Trigger_Source = prospect.trigger_event.source
+      </merge_field_mapping>
+      <recommended_sequence_variant>
+        e.g. "Funding-triggered prospects get Touch 1 subject A. Hiring-triggered get subject B."
+      </recommended_sequence_variant>
+    </for_agent>
+  </handoff>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- DATA CONFIDENCE — REQUIRED                                           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <data_confidence>
+    <apollo_mode>full | rate_limited | fallback_tavily</apollo_mode>
+    <tavily_mode>full | skipped</tavily_mode>
+    <hubspot_mode>full | skipped</hubspot_mode>
+    <email_deliverability>neverbounce_verified | format_only | unknown</email_deliverability>
+    <what_is_solid>
+      REQUIRED — what data in this output is API-sourced and verifiable.
+      E.g. "Apollo data (names, titles, emails, companies) is verified via Apollo
+      mixed_people_search API call returning real records. LinkedIn URLs verified
+      format-normalized."
+    </what_is_solid>
+    <what_is_directional>
+      REQUIRED — what is inferred.
+      E.g. "Trigger event recency dates are Tavily-extracted from public sources
+      (Crunchbase, TechCrunch) but not independently verified."
+    </what_is_directional>
+    <upgrade_path>
+      REQUIRED — what would improve this output.
+      E.g. "Add NEVERBOUNCE_API_KEY to verify email deliverability on top 25
+      before sending. Add Apify LinkedIn scraper for richer trigger context."
+    </upgrade_path>
+  </data_confidence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [Y]. Confidence: high | medium | low."
+    </assumption>
+  </assumptions>
+
+</prospect_list>

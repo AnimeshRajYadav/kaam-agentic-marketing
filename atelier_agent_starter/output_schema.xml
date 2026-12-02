@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Atelier (Design System Agent) v1.0
+
+  Produces a complete design system as XML. Claude Code renders into design.md
+  for handoff to the dev team. Every section is mandatory unless explicitly OPTIONAL.
+
+  HARD RULES enforced at output time:
+  - Color contrast WCAG AA minimum (4.5:1 normal text, 3:1 large)
+  - Every component has all 5 states defined (default / hover / active / disabled / focus)
+  - Spacing values snap to a defined scale — no arbitrary px
+  - Dev_handoff must include a working tailwind.config sample
+  - No purple-to-blue AI-slop gradients without explicit positioning justification
+-->
+
+<design_system>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <design_system_version>1</design_system_version>
+    <upstream_lumen_version>REQUIRED</upstream_lumen_version>
+    <upstream_scribe_used>true | false</upstream_scribe_used>
+    <upstream_signal_used>true | false</upstream_signal_used>
+    <upstream_buzz_used>true | false</upstream_buzz_used>
+    <upstream_spark_used>true | false</upstream_spark_used>
+    <upstream_reach_used>true | false</upstream_reach_used>
+    <target_platforms>REQUIRED — comma-separated: web | mobile | tablet | all</target_platforms>
+    <dev_stack_target>REQUIRED — default "Next.js + Tailwind + shadcn-style components" unless user overrode</dev_stack_target>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- DESIGN PHILOSOPHY — REQUIRED                                         -->
+  <!-- One direction, chosen with intent. Drives every other choice.        -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <design_philosophy>
+    <chosen_direction>
+      REQUIRED — one of: brutalist | refined-minimal | playful | editorial | luxury |
+      retro-futuristic | organic-natural | industrial-utilitarian | art-deco-geometric |
+      soft-pastel | other (specify)
+    </chosen_direction>
+    <rationale>
+      REQUIRED — 2-3 sentences explaining why THIS direction fits THIS brand.
+      Must reference specific upstream signals (Lumen positioning, ICP type, Buzz voice).
+    </rationale>
+    <inspiration_references>
+      OPTIONAL — 2-3 sites/brands that exemplify this direction (real URLs, named brands).
+      Atelier proposed these; user can have substituted alternatives.
+    </inspiration_references>
+    <what_this_is_not>
+      REQUIRED — what we're explicitly REJECTING by choosing this direction.
+      e.g. "Not corporate-clean (the brand's edge is its messiness). Not glassmorphism
+      (overused in category)."
+    </what_this_is_not>
+  </design_philosophy>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- COLOR PALETTE — REQUIRED                                             -->
+  <!-- All hex values. All contrast ratios computed. WCAG AA minimum.       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <color_palette>
+    <derivation_source>
+      REQUIRED — "extracted from logo at {URL}" | "extracted from hero image at {URL}" |
+      "derived from Lumen.tone_of_voice.brand_visual_cues" | "user-provided hex values" |
+      "Atelier proposed 3 palettes; user chose option {A/B/C}"
+    </derivation_source>
+
+    <primary>
+      <name>REQUIRED — semantic name, e.g. "brand-primary"</name>
+      <hex>REQUIRED — #RRGGBB</hex>
+      <usage>REQUIRED — 1 sentence on when to use</usage>
+      <on_white_contrast>REQUIRED — e.g. "7.2:1 (AAA)"</on_white_contrast>
+      <on_black_contrast>REQUIRED</on_black_contrast>
+    </primary>
+
+    <secondary>
+      <name>REQUIRED</name>
+      <hex>REQUIRED</hex>
+      <usage>REQUIRED</usage>
+      <on_white_contrast>REQUIRED</on_white_contrast>
+      <on_black_contrast>REQUIRED</on_black_contrast>
+    </secondary>
+
+    <accent>
+      <name>REQUIRED</name>
+      <hex>REQUIRED</hex>
+      <usage>REQUIRED — typically for CTAs, key highlights</usage>
+      <on_white_contrast>REQUIRED</on_white_contrast>
+      <on_black_contrast>REQUIRED</on_black_contrast>
+    </accent>
+
+    <neutrals>
+      <!-- Min 5 neutrals from lightest to darkest — typically white through black -->
+      <neutral>
+        <name>REQUIRED — e.g. "neutral-50", "neutral-100", "neutral-900"</name>
+        <hex>REQUIRED</hex>
+        <usage>REQUIRED — bg, border, text, etc.</usage>
+      </neutral>
+    </neutrals>
+
+    <semantic>
+      <!-- success / warning / error / info — REQUIRED each one -->
+      <color name="success">
+        <hex>REQUIRED</hex>
+        <usage>REQUIRED</usage>
+        <on_white_contrast>REQUIRED</on_white_contrast>
+      </color>
+      <color name="warning">
+        <hex>REQUIRED</hex>
+        <usage>REQUIRED</usage>
+        <on_white_contrast>REQUIRED</on_white_contrast>
+      </color>
+      <color name="error">
+        <hex>REQUIRED</hex>
+        <usage>REQUIRED</usage>
+        <on_white_contrast>REQUIRED</on_white_contrast>
+      </color>
+      <color name="info">
+        <hex>REQUIRED</hex>
+        <usage>REQUIRED</usage>
+        <on_white_contrast>REQUIRED</on_white_contrast>
+      </color>
+    </semantic>
+
+    <forbidden_combinations>
+      REQUIRED — list any color pairs from above that fail contrast AA when paired and
+      MUST NOT be used together as text-on-bg. e.g. "accent on warning (2.1:1 — too low)"
+    </forbidden_combinations>
+  </color_palette>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- TYPOGRAPHY SCALE — REQUIRED                                          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <typography_scale>
+    <font_families>
+      <heading>
+        <family>REQUIRED — exact font name (e.g. "Inter Tight", "Space Grotesk", "GT America")</family>
+        <fallback>REQUIRED — system fallback stack</fallback>
+        <source>REQUIRED — Google Fonts | Adobe Fonts | system | custom (with note on cost)</source>
+        <rationale>REQUIRED — why this font fits the design_philosophy</rationale>
+      </heading>
+      <body>
+        <family>REQUIRED</family>
+        <fallback>REQUIRED</fallback>
+        <source>REQUIRED</source>
+        <rationale>REQUIRED</rationale>
+      </body>
+      <mono>
+        <family>REQUIRED — code/numerics (e.g. "JetBrains Mono", "Fira Code")</family>
+        <fallback>REQUIRED</fallback>
+        <source>REQUIRED</source>
+      </mono>
+    </font_families>
+
+    <size_scale>
+      <!-- Mobile-first sizes. Use rem for accessibility. -->
+      <size token="xs"><rem>REQUIRED — e.g. "0.75rem"</rem><px_at_16>REQUIRED — e.g. "12px"</px_at_16><usage>REQUIRED — captions, fine print</usage></size>
+      <size token="sm"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED</usage></size>
+      <size token="base"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED — default body text</usage></size>
+      <size token="lg"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED</usage></size>
+      <size token="xl"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED</usage></size>
+      <size token="2xl"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED</usage></size>
+      <size token="3xl"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED — h2</usage></size>
+      <size token="4xl"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED — h1</usage></size>
+      <size token="hero"><rem>REQUIRED</rem><px_at_16>REQUIRED</px_at_16><usage>REQUIRED — landing hero headline</usage></size>
+    </size_scale>
+
+    <weight_scale>
+      <weight token="regular">400</weight>
+      <weight token="medium">500</weight>
+      <weight token="semibold">600</weight>
+      <weight token="bold">700</weight>
+      <weight token="black">OPTIONAL — 900, only if philosophy supports</weight>
+    </weight_scale>
+
+    <line_heights>
+      <line_height token="tight">REQUIRED — e.g. "1.1" for hero</line_height>
+      <line_height token="snug">REQUIRED — e.g. "1.3" for headings</line_height>
+      <line_height token="normal">REQUIRED — e.g. "1.5" for body</line_height>
+      <line_height token="relaxed">REQUIRED — e.g. "1.75" for long-form reading</line_height>
+    </line_heights>
+  </typography_scale>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SPACING SYSTEM — REQUIRED                                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <spacing_system>
+    <base_unit>REQUIRED — typically 4px</base_unit>
+    <scale>
+      <step token="0">0px</step>
+      <step token="1">REQUIRED — 4px</step>
+      <step token="2">REQUIRED — 8px</step>
+      <step token="3">REQUIRED — 12px</step>
+      <step token="4">REQUIRED — 16px</step>
+      <step token="6">REQUIRED — 24px</step>
+      <step token="8">REQUIRED — 32px</step>
+      <step token="12">REQUIRED — 48px</step>
+      <step token="16">REQUIRED — 64px</step>
+      <step token="24">REQUIRED — 96px</step>
+      <step token="32">REQUIRED — 128px</step>
+    </scale>
+    <usage_rules>
+      REQUIRED — when to use which token. e.g.:
+      "Within-component padding: token 2-4. Between-component margin: token 6-8.
+      Section vertical padding: token 16-24. Hero vertical padding: token 24-32."
+    </usage_rules>
+  </spacing_system>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- COMPONENT LIBRARY — REQUIRED                                         -->
+  <!-- Atomic-design tiered. Every component has all 5 states.             -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <component_library>
+
+    <!-- ATOMS — primitives -->
+    <component category="atom" name="Button">
+      <variants>REQUIRED — primary | secondary | ghost | destructive | (any others)</variants>
+      <sizes>REQUIRED — sm | base | lg</sizes>
+      <states>
+        <default>REQUIRED — exact styling: bg, fg, border, shadow, radius, padding tokens</default>
+        <hover>REQUIRED</hover>
+        <active>REQUIRED</active>
+        <disabled>REQUIRED</disabled>
+        <focus>REQUIRED — ring color, ring offset, ring width</focus>
+      </states>
+      <accessibility>
+        <aria>REQUIRED — required ARIA attributes per variant</aria>
+        <keyboard>REQUIRED — keyboard interaction spec</keyboard>
+      </accessibility>
+      <implementation_hint>OPTIONAL — Tailwind class string or shadcn variant ref</implementation_hint>
+    </component>
+
+    <!-- Repeat <component> for: Input, Textarea, Select, Checkbox, Radio, Label,
+         Icon (atom level) → Card, Form, Nav, Header, Footer (molecule level) →
+         Hero, Pricing block, FAQ block (organism level). MINIMUM atoms below. -->
+
+    <component category="atom" name="Input"><variants/><states/><accessibility/></component>
+    <component category="atom" name="Label"><variants/><states/><accessibility/></component>
+    <component category="atom" name="Icon"><variants/><states/><accessibility/></component>
+
+    <component category="molecule" name="Card"><variants/><states/><accessibility/></component>
+    <component category="molecule" name="Form-Field"><variants/><states/><accessibility/></component>
+    <component category="molecule" name="Nav-Item"><variants/><states/><accessibility/></component>
+
+    <component category="organism" name="Header-Nav"><variants/><states/><accessibility/></component>
+    <component category="organism" name="Hero-Section"><variants/><states/><accessibility/></component>
+    <component category="organism" name="Pricing-Block"><variants/><states/><accessibility/></component>
+    <component category="organism" name="FAQ-Block"><variants/><states/><accessibility/></component>
+    <component category="organism" name="Footer"><variants/><states/><accessibility/></component>
+
+  </component_library>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYOUT GRID — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <layout_grid>
+    <max_content_width>REQUIRED — e.g. "1280px" or "max-w-6xl"</max_content_width>
+    <columns>REQUIRED — typically 12</columns>
+    <gutter>REQUIRED — spacing token (e.g. "spacing-6 = 24px")</gutter>
+    <breakpoints>
+      <bp name="sm">REQUIRED — typically 640px</bp>
+      <bp name="md">REQUIRED — typically 768px</bp>
+      <bp name="lg">REQUIRED — typically 1024px</bp>
+      <bp name="xl">REQUIRED — typically 1280px</bp>
+      <bp name="2xl">OPTIONAL — only if design philosophy supports wide layouts</bp>
+    </breakpoints>
+    <container_strategy>REQUIRED — "centered with max-width" | "edge-to-edge" | "asymmetric grid" — pick one and justify</container_strategy>
+  </layout_grid>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- EXEMPLAR PAGES — REQUIRED                                            -->
+  <!-- 3 specific pages laid out in component-composition terms.            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <exemplar_pages>
+
+    <page name="homepage">
+      <purpose>REQUIRED — what this page does for the user</purpose>
+      <sections>
+        <!-- One <section> per vertical region, in order top-to-bottom -->
+        <section order="1">
+          <name>REQUIRED — e.g. "hero"</name>
+          <component_used>REQUIRED — which organism from component_library</component_used>
+          <content_source>REQUIRED — "Scribe.hero" | "Scribe.value_props[0]" | etc.</content_source>
+          <layout_note>REQUIRED — anything special about this section's layout</layout_note>
+        </section>
+      </sections>
+    </page>
+
+    <page name="pricing">
+      <purpose>REQUIRED</purpose>
+      <sections>
+        <section order="1"><name/><component_used/><content_source/><layout_note/></section>
+      </sections>
+    </page>
+
+    <page name="about">
+      <purpose>REQUIRED</purpose>
+      <sections>
+        <section order="1"><name/><component_used/><content_source/><layout_note/></section>
+      </sections>
+    </page>
+
+  </exemplar_pages>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ACCESSIBILITY NOTES — REQUIRED                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <accessibility_notes>
+    <wcag_target>REQUIRED — AA (default) | AAA (if user explicitly requested)</wcag_target>
+    <focus_strategy>REQUIRED — describe focus ring color/style applied consistently across all interactive elements</focus_strategy>
+    <motion_preference>REQUIRED — how the system handles prefers-reduced-motion</motion_preference>
+    <keyboard_navigation>REQUIRED — global keyboard nav notes (skip-to-content link, focus traps for modals, etc.)</keyboard_navigation>
+    <color_blindness_check>REQUIRED — does the palette work for protanopia/deuteranopia/tritanopia? If issues found: which combos fail and how to mitigate.</color_blindness_check>
+    <text_alternatives>REQUIRED — strategy for image alt text, icon labels, decorative vs. meaningful images</text_alternatives>
+  </accessibility_notes>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- DEV HANDOFF — REQUIRED                                               -->
+  <!-- The section the dev team actually consumes.                          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <dev_handoff>
+    <recommended_stack>
+      <framework>REQUIRED — e.g. "Next.js 15 (App Router)"</framework>
+      <styling>REQUIRED — e.g. "Tailwind CSS v4"</styling>
+      <component_lib>REQUIRED — e.g. "shadcn/ui style — copy components into project, no runtime dep"</component_lib>
+      <animation>REQUIRED — e.g. "Framer Motion" | "CSS transitions only" — pick based on design_philosophy</animation>
+      <icons>REQUIRED — e.g. "Lucide React" | "Phosphor"</icons>
+      <forms>REQUIRED — e.g. "React Hook Form + Zod"</forms>
+      <rationale>REQUIRED — 1-2 sentences why this stack vs. alternatives</rationale>
+    </recommended_stack>
+
+    <file_structure>
+      REQUIRED — recommended folder layout:
+      ```
+      /app
+        /(marketing)
+          page.tsx              ← homepage
+          pricing/page.tsx
+          about/page.tsx
+        layout.tsx
+        globals.css             ← design tokens + tailwind imports
+      /components
+        /ui                     ← shadcn-style primitives (Button, Input, Card, etc.)
+        /sections               ← Hero, Pricing-Block, FAQ-Block, etc.
+        /layout                 ← Header, Footer
+      /lib
+        utils.ts                ← cn() helper
+      tailwind.config.ts        ← all design tokens
+      ```
+    </file_structure>
+
+    <tailwind_config_sample>
+      REQUIRED — actual TypeScript code block ready to paste into tailwind.config.ts.
+      Must include:
+      - theme.extend.colors with all palette colors as semantic tokens
+      - theme.extend.fontFamily with heading/body/mono
+      - theme.extend.fontSize with the size_scale tokens
+      - theme.extend.spacing with the spacing scale tokens
+      - theme.extend.borderRadius with consistent values
+      - theme.extend.boxShadow if design_philosophy uses elevation
+      - content paths
+      - dark mode strategy (class | media | none)
+    </tailwind_config_sample>
+
+    <implementation_notes>
+      <note>REQUIRED — list any non-obvious implementation gotchas (e.g. "the hero gradient needs CSS conic-gradient — check browser support")</note>
+    </implementation_notes>
+
+    <not_in_scope>
+      REQUIRED — explicitly call out what's NOT covered by this design system:
+      "Animations beyond hover/focus transitions: out of scope for v1.
+      Dark mode: not designed in v1 — flagged for v2.
+      Print stylesheet: out of scope.
+      Internationalization layout (RTL): out of scope."
+    </not_in_scope>
+  </dev_handoff>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- DEV BUILD BRIEF — REQUIRED                                           -->
+  <!-- The dev team's actual entry point. ready_to_run_prompt is authored   -->
+  <!-- to paste DIRECTLY into their build workflow with zero edits.         -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <dev_build_brief>
+
+    <what_to_build>REQUIRED — one precise sentence naming the artifact, resolved from Lumen positioning + target_platforms. Fills the dev prompt's "what I want to create" slot. e.g. "a premium multi-page marketing + auth website for {startup} (a {category} {product})".</what_to_build>
+
+    <sector>REQUIRED — the brand's market sector/vertical (e.g. "luxury skincare DTC", "B2B fintech", "premium fitness studio"). Drives reference-brand and palette choices.</sector>
+
+    <reference_brands>
+      <!-- 3-5 real, top-tier brands in THIS sector whose web experience the build should rival. -->
+      <!-- Fills the dev prompt's "top brands in the sector's website" slot. -->
+      <brand>
+        <name>REQUIRED — real brand name</name>
+        <url>REQUIRED — their live site</url>
+        <borrow>REQUIRED — the SPECIFIC thing to emulate (e.g. "full-bleed editorial hero + restrained type scale"), never "their vibe"</borrow>
+      </brand>
+    </reference_brands>
+
+    <recommended_skills>
+      <!-- The dev team's OWN skills. Atelier names them; the dev team runs them. -->
+      <always>impeccable, frontend-design, ui/ux promax</always>
+      <conditional>REQUIRED — state "include emil Kowalski: yes | no". YES when design_philosophy.chosen_direction is minimalist/minimalistic (emil Kowalski = motion + craft for minimal brands). Add a 1-line reason.</conditional>
+      <design_tooling>claude design (design system), 21st.dev (motion + clean components), Playwright (test), researcher agent + Claude for Chrome (sector + reference-brand UX research)</design_tooling>
+      <infra>Supabase MCP (auth + data) and Vercel MCP (deploy) — see backend_needs.</infra>
+      <token_optimization>ruflo, caveman, code-review-graph — apply across the whole build run.</token_optimization>
+    </recommended_skills>
+
+    <page_inventory>
+      <!-- Explicit page list to build. MUST include auth pages (login + sign-up). -->
+      <page>
+        <name>REQUIRED — e.g. "login"</name>
+        <purpose>REQUIRED</purpose>
+        <auth_gated>REQUIRED — true | false</auth_gated>
+        <key_components>REQUIRED — organisms from component_library this page uses</key_components>
+        <primary_cta>REQUIRED — the one action this page drives</primary_cta>
+      </page>
+      <!-- REQUIRED minimum set: home, login, sign-up, plus the brand's core pages (pricing/about/product/dashboard as fitting). -->
+    </page_inventory>
+
+    <motion_and_components>
+      <library>REQUIRED — motion choice tied to design_philosophy: "Framer Motion" (default) | "emil Kowalski stack — Sonner toasts, Vaul drawers, CSS-first transitions" (if minimalist) | "CSS transitions only" (if performance-critical/static).</library>
+      <component_source>REQUIRED — map 21st.dev components to specific sections (e.g. "21st.dev animated hero + logo marquee for homepage; 21st.dev auth card for login"). Name the pattern, not just "use 21st.dev".</component_source>
+      <motion_principles>REQUIRED — premium-motion rules: easing, duration ceilings, what NOT to animate. Must respect prefers-reduced-motion (see accessibility_notes).</motion_principles>
+    </motion_and_components>
+
+    <backend_needs>
+      <supabase>REQUIRED — what Supabase provides for THIS build: auth method (email / OAuth), tables implied by the pages (e.g. profiles, waitlist, contact_submissions), and an RLS note. "None — static site" only if there is genuinely no auth or data.</supabase>
+      <vercel>REQUIRED — deploy target + env vars the dev team must set (e.g. NEXT_PUBLIC_SUPABASE_URL + anon key). Note preview-deploy expectation.</vercel>
+    </backend_needs>
+
+    <research_directives>
+      <!-- What researcher agent + Claude for Chrome investigate BEFORE building. -->
+      <directive>REQUIRED — e.g. "Study the reference_brands' live sites for nav pattern, hero treatment, pricing layout."</directive>
+      <directive>REQUIRED — e.g. "Find current top-UI/UX-expert guidance on presenting a premium/luxury {sector} brand: whitespace, type, imagery, motion restraint."</directive>
+    </research_directives>
+
+    <test_plan>
+      <!-- Playwright targets so the dev team can verify the build. -->
+      <test>REQUIRED — e.g. "Login flow: valid + invalid credentials, redirect on success."</test>
+      <test>REQUIRED — e.g. "Responsive: render each page at 375 / 768 / 1280 with no overflow."</test>
+      <test>REQUIRED — e.g. "Accessibility: keyboard-only nav reaches every CTA; focus ring visible."</test>
+    </test_plan>
+
+    <ready_to_run_prompt>
+      REQUIRED — a SINGLE copy-paste prompt for the dev team, in their template's voice, with
+      EVERY bracket resolved from the sections above. No "[...]" or "{...}" tokens may remain.
+      Template to fill:
+      "Use ruflo, caveman and code-review-graph for token optimization, and spawn as many agents as you want.
+      What I want to create is [what_to_build]. Use the impeccable skill, frontend-design, and ui/ux promax[, plus emil Kowalski because this brand is minimalist]. Use Playwright to test.
+      Use claude design to build a design system that looks premium, classy, and rivals the experience of [reference_brands names]. Use this palette: [primary / secondary / accent hex from color_palette] with [heading + body fonts from typography_scale]. Make the brand look premium.
+      Build these pages: [page_inventory names, with login + sign-up called out]. Use the researcher agent + the Claude for Chrome plugin to research what a classy, premium, luxurious [startup] [sector] site needs per top UI/UX experts and the named reference brands, then build the entire website.
+      Use Supabase MCP for [backend_needs.supabase] and Vercel MCP for [backend_needs.vercel]. For smooth motion and clean components use 21st.dev ([motion_and_components.component_source]). Get to work."
+    </ready_to_run_prompt>
+
+  </dev_build_brief>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [intake was thin / Lumen recon assets unavailable /
+      no specific user direction]. Confidence: high | medium | low. If wrong: [what to change]."
+    </assumption>
+  </assumptions>
+
+</design_system>

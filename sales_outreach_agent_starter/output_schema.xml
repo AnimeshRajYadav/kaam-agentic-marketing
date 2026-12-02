@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Reach (Sales Outreach Agent) v1.0
+
+  Reach's output is a SALES PLAYBOOK — a complete, ready-to-run outreach system.
+  Not a template dump. A choreographed sequence with logic, compliance, and personalization.
+
+  HARD RULES enforced by validate_reach_output():
+  - Every email contains {{Unsubscribe_Link}}
+  - All subject lines ≤ 60 characters (counted)
+  - LinkedIn connection request ≤ 300 characters (counted)
+  - All placeholders in {{Consistent_Format}}
+  - No fabricated proof (customer names, invented metrics, made-up case studies)
+  - Each touch has a distinct angle label
+
+  THE OUTPUT IS ONE PERSONALIZATION TIER unless multiple were requested.
+  Tiers: fully_personalized | segment_personalized | universal_template
+-->
+
+<outreach_sequence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <sequence_version>1</sequence_version>
+    <upstream_lumen_version>REQUIRED</upstream_lumen_version>
+    <personalization_tier>REQUIRED — fully_personalized | segment_personalized | universal_template</personalization_tier>
+    <prospect_type>REQUIRED — cold | warm | event_based | re_engagement</prospect_type>
+    <channels_covered>REQUIRED — email | linkedin | email_linkedin | email_linkedin_phone</channels_covered>
+    <primary_ask>REQUIRED — what action the sequence is driving toward</primary_ask>
+    <compliance_regime>REQUIRED — can_spam | gdpr | casl | mixed</compliance_regime>
+    <trigger_event_type>REQUIRED — new_hire | funding | hiring_signal | no_trigger | other</trigger_event_type>
+    <icp_segment_targeted>REQUIRED — describe the ICP segment in one sentence</icp_segment_targeted>
+    <competitor_inbox_research_ran>REQUIRED — true | false</competitor_inbox_research_ran>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- OUTREACH APPLICABILITY — REQUIRED (v1.1, 2026-07-06)                 -->
+  <!-- Not every project Northwind takes needs outbound. This records the      -->
+  <!-- explicit decision so a sequence is only built where outreach fits    -->
+  <!-- the business model + has a reachable, compliant audience.            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <outreach_applicability>
+    <outreach_fit>REQUIRED — yes | no | conditional. Does outbound sales outreach fit this business?</outreach_fit>
+    <rationale>REQUIRED — one or two sentences. e.g. "B2B services with a definable ICP + reachable decision-makers → yes." / "Local walk-in dental clinic with no B2B motion → no; growth is local/organic, not cold outbound." / "Conditional: only the B2B partnerships arm, not the consumer side."</rationale>
+    <recommended_motion>REQUIRED — if outreach_fit=no, what to do INSTEAD (e.g. "local SEO + Google Business + referrals — see Signal/Buzz"); if yes/conditional, the outbound motion in one line.</recommended_motion>
+    <proceed>REQUIRED — true | false. false when outreach_fit=no — the rest of this document is then a stub and no sequence should be built or sent.</proceed>
+  </outreach_applicability>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- COMPLIANCE DOCUMENTATION — REQUIRED                                  -->
+  <!-- Legal requirements baked in before a single email is drafted.       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <compliance>
+
+    <can_spam_compliance>
+      <status>compliant | not_applicable</status>
+      <requirements_met>
+        REQUIRED if applicable:
+        - Unsubscribe link: {{Unsubscribe_Link}} in footer of every email ✓
+        - Physical address: {{Sender_Address}} in footer ✓
+        - No deceptive subject lines ✓
+        - Identifiable sender name ✓
+      </requirements_met>
+    </can_spam_compliance>
+
+    <gdpr_compliance>
+      <status>compliant | review_required | not_applicable</status>
+      <legitimate_interest_basis>
+        REQUIRED if applicable:
+        "{{Your_Company}} has a legitimate interest in contacting [ICP role description]
+        because [specific business reason — e.g. 'we provide a solution directly relevant
+        to a key pain experienced by professionals in this role']. The prospect has not
+        previously opted out. The outreach is relevant to their professional function
+        and is proportionate to the business interest."
+      </legitimate_interest_basis>
+      <data_handling_reminder>
+        REQUIRED: "Prospect data (name, email, company) should be stored in a GDPR-compliant
+        CRM with appropriate retention policies. Ensure your email sending tool supports
+        GDPR data subject request handling."
+      </data_handling_reminder>
+    </gdpr_compliance>
+
+    <casl_compliance>
+      <status>compliant | review_required | not_applicable</status>
+      <consent_basis>
+        REQUIRED if applicable — one of:
+        "Implied consent: {{Company}} contact info is publicly available and the message
+        is relevant to their business role."
+        OR
+        "Express consent: prospect opted in via [source]."
+        OR
+        "CASL REVIEW REQUIRED — consent basis unclear for this prospect segment.
+        Verify before sending to Canadian recipients."
+      </consent_basis>
+    </casl_compliance>
+
+  </compliance>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SEQUENCE ANGLE MAP — REQUIRED                                        -->
+  <!-- Plan the angle for each touch BEFORE the copy is written.           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <sequence_angle_map>
+    <overview>
+      REQUIRED — 2 sentences: what is the overarching narrative arc of this sequence?
+      What journey does the prospect go on from touch 1 to touch 5?
+    </overview>
+
+    <!-- One <touch_angle> per touch in the sequence -->
+    <touch_angle number="1">
+      <channel>email | linkedin_connection | linkedin_message</channel>
+      <angle>REQUIRED — one phrase: e.g. "trigger event + pain introduction"</angle>
+      <rationale>REQUIRED — why this angle for this touch?</rationale>
+      <timing>REQUIRED — "Day 1" or relative to prior touch</timing>
+    </touch_angle>
+    <touch_angle number="2">
+      <channel>REQUIRED</channel>
+      <angle>REQUIRED — must be DIFFERENT from touch 1</angle>
+      <rationale>REQUIRED</rationale>
+      <timing>REQUIRED</timing>
+    </touch_angle>
+    <touch_angle number="3">
+      <channel>REQUIRED</channel>
+      <angle>REQUIRED — different from touches 1 and 2</angle>
+      <rationale>REQUIRED</rationale>
+      <timing>REQUIRED</timing>
+    </touch_angle>
+    <touch_angle number="4">
+      <channel>REQUIRED — voicemail if phone in scope, otherwise email</channel>
+      <angle>REQUIRED</angle>
+      <rationale>REQUIRED</rationale>
+      <timing>REQUIRED</timing>
+    </touch_angle>
+    <touch_angle number="5">
+      <channel>email</channel>
+      <angle>breakup — respectful close, specific future trigger, door left open</angle>
+      <rationale>Creates permission to say no. Often generates replies that earlier touches didn't.</rationale>
+      <timing>REQUIRED</timing>
+    </touch_angle>
+  </sequence_angle_map>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SUBJECT LINE VARIANTS — REQUIRED                                     -->
+  <!-- 2–3 variants per email touch. A/B testable.                        -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <subject_lines>
+    <note>All subject lines ≤ 60 characters. Test variants against each other. Pick one per send batch.</note>
+
+    <email_touch number="1">
+      <variant label="A">
+        <subject>REQUIRED — ≤ 60 chars</subject>
+        <char_count>REQUIRED — integer</char_count>
+        <type>trigger_based | curiosity | question | direct</type>
+      </variant>
+      <variant label="B">
+        <subject>REQUIRED — ≤ 60 chars. Different approach from A.</subject>
+        <char_count>REQUIRED — integer</char_count>
+        <type>REQUIRED</type>
+      </variant>
+      <variant label="C">
+        <subject>OPTIONAL — ≤ 60 chars. Third option.</subject>
+        <char_count>REQUIRED if present</char_count>
+      </variant>
+    </email_touch>
+
+    <!-- Repeat for email_touch number="3" and email_touch number="5" -->
+
+  </subject_lines>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SEQUENCE TOUCHES — REQUIRED                                          -->
+  <!-- Full copy for every touch, every channel.                           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ─────────── TOUCH 1 — EMAIL OPENER ─────────── -->
+  <touch number="1" channel="email" angle_label="REQUIRED — match sequence_angle_map">
+
+    <timing>Day 1</timing>
+    <subject_line_ref>Use subject_lines email_touch 1 — pick A, B, or C per send</subject_line_ref>
+
+    <body>
+      REQUIRED — full email body. Ready to send. Placeholders in {{Consistent_Format}}.
+
+      Line 1 (opener): The specific observation. ONE thing about this prospect/company/trigger.
+        Not a pitch. Not a compliment. A real, researched observation.
+        Bad: "I hope this finds you well."
+        Bad: "I noticed you're the {{Role}} at {{Company}}."
+        Good: "Saw {{Company}} just {{Trigger_Detail}} — {{short specific observation about what that means for them}}."
+
+      Lines 2–3 (pivot): Connect their situation to the pain your solution addresses.
+        Use language from icp.language_they_use. Don't name the product yet.
+
+      Line 4–5 (soft ask): One question or a specific tiny offer.
+        Not "I'd love to schedule a 30-minute call."
+        "Worth a quick read?" / "Does this resonate?" / "Happy to share how we approached this."
+
+      Signature block (below -- separator):
+      {{Your_Name}}
+      {{Your_Title}} at {{Your_Company}}
+      [One-line value statement — pulled from Scribe's hero or Lumen's positioning]
+      --
+      {{Unsubscribe_Link}} | {{Sender_Address}}
+    </body>
+
+    <word_count>REQUIRED — integer. Target: 75–125 words for cold opener.</word_count>
+    <proof_used>none | real_proof (source from intake) | PROOF GAP — need: [specific proof type]</proof_used>
+    <icp_language_used>REQUIRED — which specific ICP phrases from Lumen were woven in</icp_language_used>
+    <compliance_elements>REQUIRED — list: unsubscribe_link ✓ | sender_address ✓ | etc.</compliance_elements>
+
+  </touch>
+
+  <!-- ─────────── TOUCH 2 — LINKEDIN ─────────── -->
+  <touch number="2" channel="linkedin" angle_label="REQUIRED — different from touch 1">
+
+    <timing>Day 3 (while email is fresh in peripheral vision)</timing>
+    <format>connection_request | followup_message (if already connected)</format>
+
+    <connection_request_copy>
+      REQUIRED if format = connection_request.
+      ≤ 300 characters. No pitch. Just a reason to connect.
+      Char count: [N]/300
+    </connection_request_copy>
+
+    <followup_message_copy>
+      REQUIRED if format = followup_message.
+      ≤ 1000 characters. One insight or question. Not a sales pitch.
+    </followup_message_copy>
+
+    <compliance_elements>[LinkedIn policy compliant — personalized request, no harvested list spam]</compliance_elements>
+
+  </touch>
+
+  <!-- ─────────── TOUCH 3 — VALUE EMAIL ─────────── -->
+  <touch number="3" channel="email" angle_label="REQUIRED — new angle, not repeat of touch 1">
+
+    <timing>Day 7</timing>
+    <subject_line_ref>Use subject_lines email_touch 3</subject_line_ref>
+
+    <body>
+      REQUIRED — full email body. Opens with something NEW.
+      References touch 1 without "just following up":
+        "One thing I didn't mention last week: [new value, insight, resource, or question]."
+      Shorter than touch 1. 50–80 words target.
+      Different proof angle or different ICP pain if touch 1 didn't land.
+
+      Signature + {{Unsubscribe_Link}} + {{Sender_Address}}
+    </body>
+
+    <word_count>REQUIRED — integer. Target: 50–80 words.</word_count>
+    <what_is_new>REQUIRED — one sentence: what specific new thing does this touch bring?</what_is_new>
+    <proof_used>REQUIRED — same format as touch 1</proof_used>
+    <compliance_elements>REQUIRED</compliance_elements>
+
+  </touch>
+
+  <!-- ─────────── TOUCH 4 — VOICEMAIL OR EMAIL ─────────── -->
+  <touch number="4" angle_label="REQUIRED">
+
+    <timing>Day 10</timing>
+
+    <!-- Fill voicemail_script if phone channel is in scope -->
+    <voicemail_script>
+      REQUIRED if phone in channels_covered.
+      ≤ 80 words. Written to be spoken aloud, not read on a screen.
+      Structure: Name → company → one-sentence why calling → specific ask → callback number → will follow up in writing.
+      Read aloud test: does it sound like a human left this, not a robot? If no: rewrite.
+      Word count: [N]/80
+    </voicemail_script>
+
+    <!-- Fill email_body if phone NOT in scope -->
+    <email_body>
+      REQUIRED if phone NOT in channels_covered.
+      Different angle from touches 1 and 3.
+      Could be: a direct question, a short case study (if proof exists), or a pivot to a different pain.
+      Target: 40–60 words.
+      Signature + {{Unsubscribe_Link}} + {{Sender_Address}}
+    </email_body>
+
+    <compliance_elements>REQUIRED</compliance_elements>
+
+  </touch>
+
+  <!-- ─────────── TOUCH 5 — BREAKUP EMAIL ─────────── -->
+  <touch number="5" channel="email" angle_label="breakup">
+
+    <timing>Day 14</timing>
+    <subject_line_ref>Use subject_lines email_touch 5</subject_line_ref>
+
+    <body>
+      REQUIRED — 3–5 lines MAXIMUM. The breakup.
+      Must include:
+      1. Honest acknowledgment: "I've reached out a few times — clearly not the right moment."
+      2. Graceful exit: "I'll stop clogging your inbox."
+      3. Specific future trigger: "If {{Future_Trigger_Event}} ever happens, feel free to reach out."
+      4. One-line genuine close. Not passive-aggressive. Not dramatic.
+
+      DO NOT: beg, guilt, use fake urgency, or leave an open-ended ask.
+      DO: respect their time so genuinely that they want to reply.
+
+      Signature + {{Unsubscribe_Link}} + {{Sender_Address}}
+    </body>
+
+    <word_count>REQUIRED — integer. Must be ≤ 60 words total body.</word_count>
+    <compliance_elements>REQUIRED</compliance_elements>
+
+  </touch>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PERSONALIZED VERSION — REQUIRED if prospect data was provided        -->
+  <!-- Shows the startup what full personalization looks like vs template.  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <personalized_example>
+    <prospect_name>REQUIRED if provided in intake</prospect_name>
+    <prospect_company>REQUIRED if provided</prospect_company>
+    <prospect_role>REQUIRED if provided</prospect_role>
+    <trigger_event_used>REQUIRED — the specific trigger used to personalize</trigger_event_used>
+
+    <touch_1_personalized>
+      REQUIRED — touch 1 rewritten with ALL placeholders filled in using the sample
+      prospect's actual data. No {{brackets}} remaining. Reads as a real email.
+    </touch_1_personalized>
+
+    <personalization_delta>
+      REQUIRED — what specifically changed between the template and this personalized version?
+      What does personalization unlock that the template can't?
+    </personalization_delta>
+  </personalized_example>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- OBJECTION-HANDLING CHEATSHEET — REQUIRED                            -->
+  <!-- For when prospects reply with the predictable objections.           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <objection_cheatsheet>
+    <intro>
+      These are the most common objections from icp.objections in Lumen's strategy.
+      Each has a short reply draft — use as a starting point, personalize before sending.
+    </intro>
+
+    <!-- One <objection> per icp objection from Lumen. Min 4. -->
+    <objection>
+      <trigger>REQUIRED — the exact objection phrase or situation</trigger>
+      <reply_draft>
+        REQUIRED — a 3–5 line reply that:
+        1. Acknowledges the objection without dismissing it
+        2. Reframes or addresses it honestly
+        3. Keeps the conversation open without being pushy
+        No invented proof in reply drafts. Proof gaps flagged.
+      </reply_draft>
+      <tone_note>REQUIRED — what emotional register does this reply use and why?</tone_note>
+    </objection>
+
+  </objection_cheatsheet>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- TRIGGER EVENT TEMPLATES — REQUIRED                                   -->
+  <!-- Pre-written openers for each trigger event type.                   -->
+  <!-- Startup plugs in real trigger data and sends.                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <trigger_event_templates>
+    <note>
+      These are high-conversion opener variants built around specific trigger events.
+      Monitor for trigger events using LinkedIn, Crunchbase, Amplemarket, or ZoomInfo.
+      Send within 72 hours of the trigger for maximum relevance.
+    </note>
+
+    <!-- One <template> per trigger event type in scope. -->
+    <template>
+      <trigger_type>REQUIRED — new_hire | funding | hiring_signal | product_launch | other</trigger_type>
+      <monitoring_source>REQUIRED — where to watch for this trigger: LinkedIn | Crunchbase | job boards | other</monitoring_source>
+      <opener_line>
+        REQUIRED — the specific first line for this trigger type.
+        e.g. "Saw {{Company}} just closed {{Trigger_Detail}} — congrats."
+        e.g. "Noticed {{Company}} is hiring 3 {{Role}} right now — usually means {{pain_implication}}."
+      </opener_line>
+      <pivot_line>REQUIRED — how to connect the trigger to the ICP pain in 1–2 sentences</pivot_line>
+    </template>
+
+  </trigger_event_templates>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PROOF GAP REPORT — REQUIRED                                          -->
+  <!-- Every touch where proof would help but doesn't exist yet.          -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <proof_gap_report>
+    <total_gaps>REQUIRED — integer</total_gaps>
+    <gap>
+      <touch_reference>REQUIRED — which touch + channel</touch_reference>
+      <proof_type_needed>REQUIRED — what specific proof would unlock the best version</proof_type_needed>
+      <impact>high | medium | low</impact>
+      <collection_suggestion>REQUIRED — how to get this proof: who to ask, what to ask for</collection_suggestion>
+    </gap>
+  </proof_gap_report>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SENDING RECOMMENDATIONS — REQUIRED                                   -->
+  <!-- Practical guidance the startup needs before hitting send.           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <sending_recommendations>
+    <email_warmup>
+      REQUIRED — if this is a new sending domain/inbox:
+      "Do not send cold outreach from a fresh email account. Warm up first:
+      send 10–20 normal emails/day for 2–3 weeks, increasing gradually.
+      Tools: Mailwarm, Lemwarm, Smartlead warmup. Skip this and expect deliverability issues."
+    </email_warmup>
+    <send_times>
+      REQUIRED — best send windows based on ICP (general guidance):
+      e.g. "Tuesday–Thursday, 8:30–10am or 2–4pm in prospect's timezone.
+      (General best practice — validate against your own open rate data after 2 weeks.)"
+    </send_times>
+    <batch_size>
+      REQUIRED — how many prospects to contact per day:
+      e.g. "Start with 20–30 per day per inbox. Scale after deliverability is confirmed.
+      Multiple inboxes = multiple sending accounts — do not send 200/day from one inbox."
+    </batch_size>
+    <reply_handling>
+      REQUIRED — what to do when someone replies:
+      "Remove from sequence immediately. Reply within 2 hours during business hours.
+      A 2-hour reply window doubles conversion rates vs same-day responses. (General benchmark.)"
+    </reply_handling>
+  </sending_recommendations>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ANTI-BAN SENDING PLAN — REQUIRED (v1.1, 2026-07-06)                  -->
+  <!-- The ENFORCED deliverability-safety layer (vs. the advisory block     -->
+  <!-- above). agent.py validate_sending_safety() BLOCKS unsafe values so a -->
+  <!-- sequence physically can't be configured into a spam-trap / ban.      -->
+  <!-- "Doesn't get banned or flagged" = these guardrails, not good intentions. -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <anti_ban_sending_plan>
+    <sending_infrastructure>
+      <sending_domain_state>REQUIRED — new (&lt;3 weeks) | warming | established</sending_domain_state>
+      <use_separate_domain>REQUIRED — true. Cold outreach runs on a SEPARATE domain (e.g. get-{brand}.com / try-{brand}.com), NEVER the primary brand domain — a burned cold domain must never take the main domain down with it.</use_separate_domain>
+      <domain_auth>REQUIRED — SPF, DKIM, DMARC each: pass | missing. ALL THREE must be pass before any cold send. Any "missing" = BLOCK, fix first.</domain_auth>
+      <inbox_count>REQUIRED — integer. How many sending mailboxes are available to distribute volume across.</inbox_count>
+    </sending_infrastructure>
+    <warmup>
+      <required>REQUIRED — true | false. Must be true whenever sending_domain_state != established.</required>
+      <warmup_plan>REQUIRED if required=true — "10–20 warmup emails/day/inbox for 2–3 weeks via Mailwarm/Lemwarm/Smartlead, ramping, before ANY cold send."</warmup_plan>
+      <cold_send_gate>REQUIRED — "No cold outreach until warmup complete AND all domain_auth = pass." State plainly.</cold_send_gate>
+    </warmup>
+    <volume_limits>
+      <per_inbox_daily_start>REQUIRED — integer, MUST be ≤ 30. Cold-start daily cap per inbox.</per_inbox_daily_start>
+      <per_inbox_daily_ceiling>REQUIRED — integer, MUST be ≤ 50. Hard per-inbox ceiling. Never blast.</per_inbox_daily_ceiling>
+      <ramp_schedule>REQUIRED — how daily volume rises, e.g. "+5/inbox/day from 20 until the 50 ceiling".</ramp_schedule>
+      <total_daily_capacity>REQUIRED — inbox_count × per_inbox_daily. Show the math (e.g. "3 inboxes × 30 = 90/day max").</total_daily_capacity>
+    </volume_limits>
+    <send_pattern>
+      <days>REQUIRED — weekdays only (Mon–Fri). No weekend cold sends (low reply + spam signal).</days>
+      <hours>REQUIRED — business hours in the PROSPECT's timezone (e.g. 8:30–11am, 1–4pm).</hours>
+      <interval_jitter>REQUIRED — randomized gaps between sends (e.g. 60–180s), never burst-send. Human-like pacing.</interval_jitter>
+    </send_pattern>
+    <health_thresholds>
+      <!-- Breaching ANY of these auto-PAUSES the sequence — protects domain reputation. -->
+      <bounce_rate_pause>REQUIRED — pause the sequence if bounce rate &gt; 3%.</bounce_rate_pause>
+      <spam_complaint_pause>REQUIRED — pause if spam-complaint rate &gt; 0.1%.</spam_complaint_pause>
+      <reply_removes_from_sequence>REQUIRED — true. Any reply removes the prospect immediately.</reply_removes_from_sequence>
+      <list_hygiene>REQUIRED — verify EVERY email (NeverBounce/ZeroBounce) before sending; drop invalid + catch-all. Dirty lists → bounces → domain damage.</list_hygiene>
+    </health_thresholds>
+    <copy_safety>
+      <link_policy>REQUIRED — touch 1 has ZERO links (links in a cold opener tank deliverability). Introduce links only after a reply or from touch 3+.</link_policy>
+      <spam_trigger_check>REQUIRED — no spam-trigger words (free, guarantee, act now, $$$, "risk-free"), no ALL-CAPS subject, plain-text-first, no image-only emails.</spam_trigger_check>
+    </copy_safety>
+    <safety_attestation>REQUIRED — "This plan keeps per-inbox volume ≤ ceiling, sends weekdays/business-hours only, gates cold send on warmup + domain auth, and auto-pauses on bounce/spam thresholds." Confirms the plan is internally consistent with the guardrails.</safety_attestation>
+  </anti_ban_sending_plan>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CONTINUOUS CADENCE — REQUIRED (v1.1, 2026-07-06)                     -->
+  <!-- Outreach isn't a one-off blast — it's an always-on engine (like the  -->
+  <!-- social agent). New prospects enter each cycle, sequences roll, and    -->
+  <!-- the owner approves each batch (analyse → recommend → owner-approves). -->
+  <!-- Stays within the anti_ban_sending_plan caps at all times.            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <continuous_cadence>
+    <cadence_model>REQUIRED — rolling | wave. "rolling" = a steady trickle of new prospects daily; "wave" = fixed batches on a schedule.</cadence_model>
+    <new_prospects_per_cycle>REQUIRED — how many NEW prospects enter per cycle, and the cycle length (e.g. "20 new/week"). MUST fit inside total_daily_capacity across the week.</new_prospects_per_cycle>
+    <prospect_source>REQUIRED — where fresh prospects come from each cycle: Scout (prospect_discovery agent) | Apollo | uploaded list | manual. If Scout: Reach reads its ranked list at runtime.</prospect_source>
+    <learning_loop>
+      <!-- Mirrors Buzz's analyse→recommend→owner-approves loop. Never auto-tunes silently. -->
+      <measure>REQUIRED — each cycle, review reply rate, positive-reply rate, bounce rate, and which subject lines / opening angles / segments performed best.</measure>
+      <recommend>REQUIRED — Reach proposes concrete tuning for the NEXT batch (winning subject patterns to lean into, dead angles to drop, best-performing segment to expand, send-time shifts) — presented for owner approval, not applied automatically.</recommend>
+      <owner_approval_gate>REQUIRED — true. No cadence change and no new batch sends without explicit owner approval, same as the social agent.</owner_approval_gate>
+    </learning_loop>
+    <steady_state_target>REQUIRED — the ongoing goal in one line (e.g. "20 new prospects/week into the sequence, ≥ some positive-reply target, indefinitely, within safety caps").</steady_state_target>
+  </continuous_cadence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [intake was thin / strategy implied / no trigger data].
+      Confidence: high | medium | low. If wrong: [what to adjust]."
+    </assumption>
+  </assumptions>
+
+</outreach_sequence>

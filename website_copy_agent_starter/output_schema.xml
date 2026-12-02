@@ -1,0 +1,126 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<!-- 
+  OUTPUT SCHEMA — Scribe (Website Copywriting Agent) v1.0
+  
+  This file defines the exact XML shape that agent.py must produce and save.
+  Downstream agents (Signal, Buzz, Spark) will parse this file.
+  Every field marked REQUIRED must be present. Optional fields should be included
+  when applicable; omit only when genuinely not applicable (note it in assumptions).
+  
+  CRITICAL: All copy in this file is subject to these hard limits:
+    - hero: ≤ 10 words
+    - subhead: ≤ 25 words  
+    - primary_cta / secondary_cta: ≤ 5 words each
+    - meta_description: ≤ 160 characters
+    - No fabricated numbers. No invented quotes.
+ -->
+<website_copy>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  META — REQUIRED                                                       -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<meta>
+<startup_name>REQUIRED — same slug as Lumen's output</startup_name>
+<generated_on>YYYY-MM-DD</generated_on>
+<copy_version>1</copy_version>
+<page_goal>REQUIRED — e.g. signups | demo_booking | purchase | awareness</page_goal>
+<page_length>short | medium | long</page_length>
+<upstream_strategy_version>REQUIRED — strategy_version from Lumen's meta block</upstream_strategy_version>
+<word_avoid_active>REQUIRED — comma-separated list of active dont_words used in this run</word_avoid_active>
+</meta>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  ABOVE THE FOLD — REQUIRED                                             -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<above_fold>
+<hero>REQUIRED — ≤ 10 words. The single most important line on the page.</hero>
+<hero_word_count>REQUIRED — integer. Must be ≤ 10.</hero_word_count>
+<subhead>REQUIRED — ≤ 25 words. Expands the hero: who it's for + what they get.</subhead>
+<subhead_word_count>REQUIRED — integer. Must be ≤ 25.</subhead_word_count>
+<primary_cta>REQUIRED — ≤ 5 words. Imperative. Specific. Not "Get Started".</primary_cta>
+<secondary_cta>OPTIONAL — ≤ 5 words. Lower-commitment action (e.g. "See how it works").</secondary_cta>
+<rationale> REQUIRED — Explain: which positioning statement anchors the hero? Which ICP pain does the subhead speak to? Why this CTA verb over alternatives? </rationale>
+</above_fold>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  VALUE PROPOSITION SECTIONS — REQUIRED (one per messaging pillar)     -->
+<!--  Repeat <section> block for each pillar. Minimum 2, maximum 5.        -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<value_props>
+<section>
+<section_number>1</section_number>
+<heading>REQUIRED — short section heading (≤ 8 words)</heading>
+<body> REQUIRED — 2–4 sentences. This is the full explanatory copy for this section. Must speak directly to an ICP pain or job-to-be-done. No buzzwords. No claims without proof. </body>
+<proof> REQUIRED — one of: (a) Real proof: quote from intake, metric from intake, named logo, press mention. Format: "SOURCE: [exact text or stat]" (b) Proof gap: "PROOF GAP — need: [specific artifact type, e.g. a customer quote from a fintech founder who saved X hours]" Never invent. Always one or the other. </proof>
+<strategic_anchor> REQUIRED — cite which messaging pillar this section executes (pillar name from Lumen's output) and which ICP pain or job-to-be-done it addresses. </strategic_anchor>
+</section>
+<!--  Add more <section> blocks here, one per pillar  -->
+</value_props>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  SOCIAL PROOF SECTION — REQUIRED                                       -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<social_proof>
+<section_heading>REQUIRED — e.g. "Trusted by teams at..." or "What our users say"</section_heading>
+<!--  Repeat <testimonial> for each real quote provided in intake.  -->
+<!--  If no real quotes were provided, skip testimonials and use proof_gap_block below.  -->
+<testimonial>
+<quote>REAL quote from intake only. Not invented.</quote>
+<attribution_name>Real name from intake only.</attribution_name>
+<attribution_title>Real title from intake only.</attribution_title>
+<attribution_company>Real company from intake only.</attribution_company>
+</testimonial>
+<!--  Use this block when no real testimonials were provided in intake.  -->
+<proof_gap_block>
+<status>PROOF GAP</status>
+<what_is_needed> Describe exactly what type of social proof would work best here: e.g. "3 customer quotes from [ICP persona] describing [specific outcome]" e.g. "logo bar: 5 recognizable companies in [category] who use the product" </what_is_needed>
+<placeholder_structure> Provide the copy structure (heading, quote format, attribution format) ready to fill in once proof is collected. Label every field clearly as PLACEHOLDER. </placeholder_structure>
+</proof_gap_block>
+<logo_bar_suggestion> OPTIONAL — if the startup has notable customers, partners, or press coverage, list the logos to display. If none exist, write "PROOF GAP — collect [type] logos". </logo_bar_suggestion>
+</social_proof>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  FAQ — REQUIRED (5 questions minimum)                                  -->
+<!--  Questions must reflect real ICP objections from Lumen's icp block.   -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<faq>
+<section_heading>REQUIRED — e.g. "Common questions"</section_heading>
+<!--  Repeat <qa> for each question. 5 minimum.  -->
+<qa>
+<question>REQUIRED — phrased exactly as the ICP would ask it. First person.</question>
+<answer> REQUIRED — 2–4 sentences. Honest, direct. Addresses the objection without dismissing it. If a limitation is real, acknowledge it and reframe. No numbers unless from intake proof. </answer>
+<objection_source> REQUIRED — which icp.objection from Lumen's strategy this question addresses. </objection_source>
+</qa>
+<!--  Add 4 more <qa> blocks  -->
+</faq>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  SEO META — REQUIRED                                                   -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<seo_meta>
+<meta_description> REQUIRED — ≤ 160 characters. Include primary keyword naturally. Must read as a human sentence, not a keyword list. </meta_description>
+<meta_description_char_count>REQUIRED — integer. Must be ≤ 160.</meta_description_char_count>
+<og_title>REQUIRED — ≤ 70 characters. Can differ from hero if needed for SEO.</og_title>
+<og_description>REQUIRED — ≤ 200 characters. Summarizes page value for social share.</og_description>
+<primary_keyword> REQUIRED — the single keyword this page is optimized for. Derived from icp + positioning.category from Lumen's strategy. (Signal agent will expand this into full clusters later.) </primary_keyword>
+<secondary_keywords> OPTIONAL — 2–5 supporting keywords naturally present in the copy. </secondary_keywords>
+</seo_meta>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  COPY AUDIT NOTES — REQUIRED                                           -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<copy_audit>
+<tone_check> REQUIRED — for each major section (hero, value props, FAQ), state whether the copy matches the tone_of_voice.attributes from Lumen's strategy. Flag any sections that drifted and why. </tone_check>
+<conversion_logic> REQUIRED — explain the structural rationale: why this order of sections moves the ICP from awareness to action given their buying_intent stage. </conversion_logic>
+<word_avoid_check> REQUIRED — confirm that each dont_word (and synonyms) was checked and is absent. Format: "Checked: [list]. Result: clean | flagged [word] in [section] — removed." </word_avoid_check>
+<proof_gaps_summary> REQUIRED — list all PROOF GAP flags in one place so the startup has a clear collection checklist. Format each as an actionable item. </proof_gaps_summary>
+</copy_audit>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  HANDOFF TO DOWNSTREAM AGENTS — REQUIRED                               -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<handoff>
+<for_agent name="SEO & Content Strategy Agent"> Primary keyword used in this copy: [X]. Tone and vocabulary established: [key phrases that should carry into content]. Topics the value prop sections introduce that could become blog posts or guides. </for_agent>
+<for_agent name="Social Media Content Agent"> Hero and subhead lines that could become post hooks. Proof gaps that social proof collection campaigns could address. CTA language that should be consistent across social. </for_agent>
+<for_agent name="Ad Creative & Performance Agent"> Best-performing hero variant to test as ad headline. Pain statements from value props that could become ad hooks. CTA variants to A/B test. </for_agent>
+</handoff>
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<!--  ASSUMPTIONS — REQUIRED                                                -->
+<!--  ═══════════════════════════════════════════════════════════════════  -->
+<assumptions>
+<!--  One <assumption> per editorial decision made without explicit intake data.  -->
+<assumption> Each editorial decision that wasn't explicitly covered by intake or strategy. Format: "Assumed [X] because [intake was thin / strategy implied / no user input]. Confidence: high | medium | low." </assumption>
+</assumptions>
+</website_copy>

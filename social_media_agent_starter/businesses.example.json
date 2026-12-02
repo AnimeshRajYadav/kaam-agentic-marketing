@@ -1,0 +1,17 @@
+{
+  "_comment": "Copy to businesses.json and edit. Each business maps to its own Ayrshare User Profile so posts can never go to the wrong account. The Profile-Key itself lives in .env under profile_key_env, never in this file.",
+  "_schema_version": "1.0",
+  "default_timezone": "Asia/Kathmandu",
+  "businesses": {
+    "northwind": {
+      "display_name": "Northwind Studio",
+      "profile_key_env": "AYRSHARE_PROFILE_KEY_NORTHWIND",
+      "platforms": ["instagram", "facebook", "linkedin"]
+    },
+    "brightsmile": {
+      "display_name": "Brightsmile Dental",
+      "profile_key_env": "AYRSHARE_PROFILE_KEY_BRIGHTSMILE",
+      "platforms": ["instagram", "facebook"]
+    }
+  }
+}

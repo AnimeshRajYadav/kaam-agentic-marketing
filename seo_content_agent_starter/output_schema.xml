@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Signal (SEO & Content Strategy Agent) v1.0
+
+  This file defines the exact XML shape agent.py must produce and save.
+  Downstream agents (Buzz, Spark, Scribe v2) will parse this file.
+  
+  CRITICAL DATA RULES:
+  - keyword volumes: ONLY present if keyword_volume_mode="api". Label source + date.
+  - demand_signal: ALWAYS present. One of: high | medium | low
+  - demand_basis: ALWAYS present when volume is not from API. One sentence of evidence.
+  - intent: ALWAYS present per keyword. One of: informational | navigational | commercial | transactional
+  - competition: ALWAYS present per cluster. One of: low | medium | high (SERP-researched)
+  
+  No fabricated numbers. No invented volumes. No guessed competition scores.
+-->
+
+<seo_strategy>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <strategy_version>1</strategy_version>
+    <upstream_strategy_version>REQUIRED — from Lumen meta</upstream_strategy_version>
+    <scribe_copy_version>OPTIONAL — from Scribe meta if available, else "not_run"</scribe_copy_version>
+    <keyword_volume_mode>REQUIRED — api | tavily-inferred</keyword_volume_mode>
+    <volume_api_source>OPTIONAL — DataForSEO | SerpAPI | n/a</volume_api_source>
+    <publishing_cadence>REQUIRED — e.g. "1x/week" | "2-3x/week" | "monthly"</publishing_cadence>
+    <content_goal>REQUIRED — informational | commercial | balanced</content_goal>
+    <freshness_note>
+      REQUIRED — "Keyword demand signals reflect Tavily research run on {date}.
+      Re-run Signal in 60–90 days to refresh cluster priorities."
+    </freshness_note>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CONTENT PILLARS — REQUIRED (one per messaging pillar from Lumen)    -->
+  <!-- Pillars = what the brand OWNS in search. Clusters = how.            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <content_pillars>
+
+    <!-- Repeat <pillar> for each messaging pillar. Min 2, max 5. -->
+    <pillar>
+      <pillar_number>1</pillar_number>
+      <name>REQUIRED — short name (3–5 words) for this content pillar</name>
+      <description>
+        REQUIRED — 2–3 sentences. What is this pillar about? What does owning it
+        mean for the brand? Which ICP pain or job-to-be-done does it address?
+      </description>
+      <source_pillar>
+        REQUIRED — which messaging_pillar from Lumen this maps to (by name).
+      </source_pillar>
+      <pillar_page_title>
+        REQUIRED — the title of the long-form "hub" piece that anchors this pillar.
+        Should target a commercial or informational keyword with medium-high demand.
+      </pillar_page_title>
+      <pillar_page_keyword>REQUIRED — the primary keyword for the pillar page.</pillar_page_keyword>
+    </pillar>
+
+    <!-- Add more pillars here -->
+
+  </content_pillars>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- TOPIC CLUSTERS — REQUIRED (one per content pillar)                  -->
+  <!-- Each cluster = one pillar's full keyword universe.                  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <topic_clusters>
+
+    <!-- Repeat <cluster> for each pillar. -->
+    <cluster>
+      <cluster_number>1</cluster_number>
+      <pillar_name>REQUIRED — must match a pillar name from content_pillars above</pillar_name>
+      <seed_keyword>REQUIRED — the broadest keyword that defines this cluster</seed_keyword>
+      <competition>REQUIRED — low | medium | high. Based on SERP research. Not guessed.</competition>
+      <competition_basis>
+        REQUIRED — one sentence describing what SERP research showed:
+        e.g. "Top 10 results are DA 40–60 niche blogs and 2 Reddit threads — accessible."
+        e.g. "Top 10 are Hubspot, Semrush, Ahrefs with DA 80+ — high barrier."
+      </competition_basis>
+
+      <!-- Repeat <keyword> for each keyword in this cluster. Min 5 per cluster. -->
+      <keyword>
+        <phrase>REQUIRED — exact keyword phrase as a user would type it</phrase>
+        <intent>REQUIRED — informational | navigational | commercial | transactional</intent>
+        <demand_signal>REQUIRED — high | medium | low</demand_signal>
+        <demand_basis>
+          REQUIRED if keyword_volume_mode is "tavily-inferred" — one sentence of evidence:
+          e.g. "Multiple Quora/Reddit threads, 4 competing articles from niche blogs."
+          e.g. "Only 1 thin article found; low forum presence — low demand."
+          OMIT this field and use volume + volume_source instead if mode is "api".
+        </demand_basis>
+        <volume>OPTIONAL — only if keyword_volume_mode="api". Integer.</volume>
+        <volume_source>OPTIONAL — "DataForSEO YYYY-MM-DD" or "SerpAPI YYYY-MM-DD"</volume_source>
+        <cpc_estimate>OPTIONAL — only if keyword_volume_mode="api". String, e.g. "$2.40".</cpc_estimate>
+        <content_type_match>
+          REQUIRED — what type of content ranks for this keyword:
+          blog_post | pillar_page | landing_page | comparison_page | faq | video | tool
+        </content_type_match>
+        <quick_win>REQUIRED — true | false. True if: low/medium competition + informational/commercial intent + directly maps to ICP pain.</quick_win>
+      </keyword>
+
+      <!-- Add more keywords -->
+
+    </cluster>
+
+    <!-- Add more clusters -->
+
+  </topic_clusters>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- QUICK WINS SUMMARY — REQUIRED                                        -->
+  <!-- The top 5 keywords to target first given competition + demand.       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <quick_wins>
+    <rationale>
+      REQUIRED — explain the quick-win selection logic: why these 5 over others?
+      (e.g. low competition + high ICP pain alignment + matches publishing cadence)
+    </rationale>
+
+    <!-- Repeat <win> for each quick-win keyword. Exactly 5. -->
+    <win>
+      <rank>1</rank>
+      <keyword>REQUIRED</keyword>
+      <intent>REQUIRED</intent>
+      <demand_signal>REQUIRED</demand_signal>
+      <competition>REQUIRED</competition>
+      <recommended_content_type>REQUIRED</recommended_content_type>
+      <why_first>REQUIRED — one sentence. Why start here?</why_first>
+    </win>
+
+    <!-- 4 more wins -->
+
+  </quick_wins>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 30-DAY CONTENT CALENDAR — REQUIRED                                   -->
+  <!-- Must match publishing cadence from intake.                           -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <content_calendar>
+    <cadence>REQUIRED — e.g. "1 post per week = 4 posts in 30 days"</cadence>
+    <total_pieces>REQUIRED — integer matching cadence</total_pieces>
+
+    <!-- Repeat <entry> for each planned content piece. -->
+    <entry>
+      <week>REQUIRED — 1 | 2 | 3 | 4</week>
+      <day_of_week>REQUIRED — e.g. Tuesday (pick a consistent day per week)</day_of_week>
+      <title>REQUIRED — exact working title for this piece</title>
+      <target_keyword>REQUIRED — primary keyword this piece targets</target_keyword>
+      <intent>REQUIRED — informational | commercial | etc.</intent>
+      <format>REQUIRED — long_form_guide | short_post | comparison | case_study | faq | listicle | tool_roundup</format>
+      <word_count_target>REQUIRED — e.g. "1500–2000 words"</word_count_target>
+      <content_pillar>REQUIRED — which pillar this piece supports</content_pillar>
+      <primary_cta>REQUIRED — what action should a reader take at the end of this piece?</primary_cta>
+      <internal_links_to>OPTIONAL — which other calendar pieces or existing pages this links to</internal_links_to>
+      <brief_hook>REQUIRED — 1–2 sentences: what angle makes this piece worth reading over the 10 that already exist on this topic?</brief_hook>
+    </entry>
+
+    <!-- Add more entries per cadence -->
+
+  </content_calendar>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- INTERNAL LINKING STRATEGY — REQUIRED                                 -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <linking_strategy>
+    <overview>
+      REQUIRED — describe the overall internal linking architecture in 2–3 sentences.
+      e.g. "Hub-and-spoke: each pillar page is the hub; calendar entries are spokes
+      that link back to it. The pillar page links forward to the landing page."
+    </overview>
+
+    <!-- Repeat <link_rule> for each intentional link pattern. Min 3. -->
+    <link_rule>
+      <from>REQUIRED — content type or specific piece title</from>
+      <to>REQUIRED — content type or specific piece title</to>
+      <reason>REQUIRED — strategic reason for this link</reason>
+      <anchor_text_suggestion>REQUIRED — suggested anchor text (not "click here")</anchor_text_suggestion>
+    </link_rule>
+
+  </linking_strategy>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SERP AUDIT — REQUIRED (one cluster_serp per topic cluster)          -->
+  <!-- Substantive competitor research per cluster. Added 2026-05-26 after -->
+  <!-- the first Signal run produced vague "niche blogs rank" claims.      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <serp_audit>
+
+    <!-- Repeat <cluster_serp> for each topic_clusters entry. One-to-one mapping. -->
+    <cluster_serp>
+      <pillar_name>REQUIRED — must match a pillar name from content_pillars</pillar_name>
+      <seed_keyword>REQUIRED — matches the cluster's seed_keyword</seed_keyword>
+      <searched_on>REQUIRED — YYYY-MM-DD when the SERP was checked</searched_on>
+      <geo>REQUIRED — country code used (e.g. "np", "us", "global")</geo>
+
+      <!-- Top 3 ranking URLs. Each must be a real URL from your serpapi_people_also_ask
+           or serpapi_volume result. Do NOT invent URLs. -->
+      <top_url>
+        <position>1</position>
+        <url>REQUIRED — actual URL from SERP data</url>
+        <title>REQUIRED — title as it appeared in the SERP</title>
+        <angle>REQUIRED — one sentence: what's their angle / what do they cover?</angle>
+      </top_url>
+      <top_url>
+        <position>2</position>
+        <url></url>
+        <title></title>
+        <angle></angle>
+      </top_url>
+      <top_url>
+        <position>3</position>
+        <url></url>
+        <title></title>
+        <angle></angle>
+      </top_url>
+
+      <content_gap>
+        REQUIRED — one sentence: what do the top URLs NOT cover that our content
+        will? Be specific. "They cover X but miss Y." Vague answers fail.
+      </content_gap>
+
+      <people_also_ask_themes>
+        REQUIRED — list 3-5 actual questions returned by serpapi_people_also_ask
+        for this cluster's seed. These are FAQ + content seeds.
+      </people_also_ask_themes>
+    </cluster_serp>
+
+    <!-- Add more cluster_serp blocks, one per topic cluster -->
+
+  </serp_audit>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- AEO OPPORTUNITIES — REQUIRED (added 2026-05-28, v2 strengthened     -->
+  <!-- 2026-05-29 after Northwind Studio run)                           -->
+  <!-- Answer Engine Optimization: optimize for citation by ChatGPT,       -->
+  <!-- Perplexity, Google AI Overviews, Claude, Gemini, Copilot.           -->
+  <!-- See frameworks/aeo.md for the full v2 playbook including JSON-LD    -->
+  <!-- templates, citation-worthiness rubric, per-engine tuning, page      -->
+  <!-- skeleton, and entity disambiguation.                                 -->
+  <!-- Min 3, MAX 5 citation_targets per startup (reduced from 10 in v3 to     -->
+  <!-- avoid output truncation at OpenRouter free tier — v2 Northwind run hit the  -->
+  <!-- token cap mid-target-3 and dropped handoff/data_confidence/assumptions). -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <aeo_opportunities>
+
+    <!-- ENTITY DISAMBIGUATION — REQUIRED (one block per startup, not per query).
+         Declares the brand entity so AI engines associate the right brand with
+         the right category. Critical for brands with ambiguous names
+         (Northwind, Apple, Linear, Anchor, etc.). -->
+    <entity_disambiguation>
+      <canonical_name>REQUIRED — the exact brand name as the engine should learn it</canonical_name>
+      <category_anchor>REQUIRED — the category the brand should be associated with (one phrase)</category_anchor>
+      <disambiguating_relationships>
+        REQUIRED — 3-5 specific relationships that pin the entity (e.g. "Built and run by
+        computer engineers · Based in Nepal · Uses Next.js + Tailwind + Vercel · Built Brightsmile Dental").
+        These appear in the Organization schema's description + in every AEO page's first paragraph.
+      </disambiguating_relationships>
+      <sameAs_urls>
+        REQUIRED — comma-separated list of canonical brand URLs used in the
+        Organization schema's sameAs array. Include LinkedIn, Twitter/X, Instagram,
+        Crunchbase, GitHub org, etc.
+      </sameAs_urls>
+      <confusing_homonyms_to_avoid>
+        REQUIRED — name 2-5 confusable entities the engine should NOT confuse with
+        this brand (e.g. "Northwind Yoga", "Northwind Software (different company)").
+        Knowing these helps the disambiguation strategy in body copy.
+      </confusing_homonyms_to_avoid>
+      <recommended_first_mention_pattern>
+        REQUIRED — the exact phrasing to use on first mention of the brand in
+        every AEO page body. Repeats canonical_name + category_anchor + 1-2
+        relationships in a single sentence. Used as the entity-reinforcement
+        pattern across all citation_targets.
+      </recommended_first_mention_pattern>
+    </entity_disambiguation>
+
+    <!-- Repeat <citation_target> for each AEO opportunity. Min 3, max 10. -->
+    <citation_target>
+      <rank>1</rank>
+      <query>REQUIRED — the natural-language question an answer engine would receive (not a keyword).</query>
+      <intent>REQUIRED — informational | commercial | navigational</intent>
+      <primary_target_engines>
+        REQUIRED — name the 1-2 answer engines this query is tuned for, based
+        on where the ICP actually asks the question. Examples:
+        "Perplexity (recency-weighted) + Google AI Overviews"
+        "ChatGPT (web search) — primary for B2B SaaS founders"
+        Per-engine tuning patterns are in frameworks/aeo.md.
+      </primary_target_engines>
+      <answer_engine_check>
+        <method>REQUIRED — perplexity_manual | tavily_proxy</method>
+        <currently_cited_sources>
+          REQUIRED — who's already getting cited for this query today. Be specific:
+          named publishers / URLs, not "various blogs". From Perplexity manual check
+          OR Tavily advanced search proxy.
+        </currently_cited_sources>
+        <gap>
+          REQUIRED — what currently-cited sources MISS that this brand will cover.
+          Concrete and specific. "They cover X but miss Y" pattern.
+        </gap>
+      </answer_engine_check>
+      <our_angle>
+        REQUIRED — the specific angle THIS brand can own that current
+        citations don't cover. Be concrete. Must align with Lumen's positioning
+        differentiators.
+      </our_angle>
+      <answer_first_paragraph>
+        REQUIRED — drafted opening paragraph (60–120 words) written so an
+        answer engine would lift it verbatim. First sentence MUST be the
+        answer, not a setup. Must include the recommended_first_mention_pattern
+        (from entity_disambiguation above) within the paragraph.
+      </answer_first_paragraph>
+      <citation_worthiness_score>
+        REQUIRED — score this target's answer_first_paragraph against the
+        rubric in frameworks/aeo.md. Score components (max 10):
+        <first_sentence_answer>0-2 — Is sentence 1 the literal answer with no setup? 0 if sentence 1 starts with the brand name (engines want the category answer first). Use 1 for partial.</first_sentence_answer>
+        <named_entity_richness>0-2 — Brand + ≥3 connected entities in the paragraph?</named_entity_richness>
+        <source_density>0-2 — ≥2 named external sources cited within the page body? 0 if NO external sources are named in answer_first_paragraph AND section_2_context. "Reddit discussion" without a URL is not a source.</source_density>
+        <schema_match>0-2 — Schema type matches content structure (FAQPage for Q&A, HowTo for steps, Article for guide)? 0 if FAQPage schema with no Q&A in page_skeleton, etc.</schema_match>
+        <recency_signal>0-1 — "Updated YYYY-MM-DD" in body + dateModified in schema?</recency_signal>
+        <differentiated_angle>0-1 — Specific angle competing citations don't cover, called out in the page? 0 if angle is generic ("better than agencies"); 1 if specific + falsifiable.</differentiated_angle>
+        <total>REQUIRED — sum of the above. MUST BE ≥6. Below 6 = REWORK before output. 10/10 must be exceedingly rare and accompanied by a 30+ word per-criterion rationale.</total>
+        <rationale>
+          REQUIRED — minimum 30 words. MUST cite specific evidence per non-zero sub-score:
+          which entity the named-entity-richness depended on, which external URL the
+          source-density depended on, what specific angle the differentiated-angle pointed to.
+          agent.py's validate_citation_worthiness_honest() rejects 10/10 with thin or
+          generic rationale.
+        </rationale>
+        <rationale_per_criterion>
+          REQUIRED for any target scoring ≥8 — break the rationale down per sub-score:
+          first_sentence_answer: [evidence] · named_entity_richness: [evidence] ·
+          source_density: [evidence] · schema_match: [evidence] · recency_signal: [evidence] ·
+          differentiated_angle: [evidence]
+        </rationale_per_criterion>
+      </citation_worthiness_score>
+      <schema_recommended>
+        REQUIRED — FAQPage | HowTo | Article | DefinedTerm | Glossary
+      </schema_recommended>
+      <json_ld_block>
+        REQUIRED — actual JSON-LD code with placeholders filled in.
+        Use the appropriate template from frameworks/aeo.md (FAQPage, Article,
+        HowTo, or DefinedTerm). Wrap in &lt;![CDATA[...]]&gt; if needed for
+        XML parser safety. Must validate at schema.org's structured data
+        testing tool.
+      </json_ld_block>
+      <page_skeleton>
+        REQUIRED — section-by-section outline the implementer drops content into.
+        <section_1_answer>
+          H1 + the answer_first_paragraph (from above) verbatim. Above-the-fold.
+        </section_1_answer>
+        <section_2_context>
+          H2 sub-question heading + 200-400 word brief on why this matters.
+          Must cite 2-3 named external sources within this section.
+        </section_2_context>
+        <section_3_comparison>
+          H2 comparison heading + comparison table or bullet structure.
+          Must include the brand's canonical_name explicitly and contrast with
+          1-2 adjacent categories. Entity-reinforcement happens here.
+        </section_3_comparison>
+        <section_4_faq>
+          H2 "Common questions" + 4-6 Q&amp;A pairs from People Also Ask data.
+          Each Q&amp;A: question as H3, answer as 40-80 word paragraph.
+          These get extracted verbatim by engines — write them as standalone answers.
+        </section_4_faq>
+        <section_5_cta>
+          H2 take-action heading + brand entity restated + the brand's
+          primary CTA (from Scribe). Final paragraph: canonical_name +
+          category_anchor + key relationships for final entity reinforcement.
+        </section_5_cta>
+      </page_skeleton>
+      <named_entities_to_include>
+        REQUIRED — the brand + 3-5 connected entities (people, products,
+        categories) the engine should associate. Listed here for the implementer's
+        reference; should already be embedded in answer_first_paragraph + page_skeleton.
+      </named_entities_to_include>
+      <freshness_note>
+        OPTIONAL — if the query is time-sensitive: "As of YYYY-MM-DD..."
+        prefix recommended on the live page. Re-update every 90 days.
+      </freshness_note>
+    </citation_target>
+
+    <!-- Add more citation_targets, ranked by ICP relevance. Min 3, max 5 FULL
+         treatments (token-safety cap). Every OTHER route is still covered below
+         in aeo_route_coverage with an answer_block — nothing is skipped. -->
+
+  </aeo_opportunities>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SITE MAP — REQUIRED (v1.1, 2026-07-06)                               -->
+  <!-- Every route of the website, enumerated from the crawl (existing site: -->
+  <!-- tavily_map/crawl + sitemap.xml) OR planned (greenfield: the routes the -->
+  <!-- site WILL have, from Scribe/Lumen). This is the DENOMINATOR for AEO    -->
+  <!-- coverage — every route here MUST appear in aeo_route_coverage below.   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <site_map>
+    <site_state>REQUIRED — existing | greenfield (no site yet — routes are planned)</site_state>
+    <crawl_source>REQUIRED — how routes were determined: "tavily_map on {domain}" | "sitemap.xml" | "planned from Scribe route list"</crawl_source>
+    <total_routes>REQUIRED — integer count of &lt;route&gt; entries below</total_routes>
+    <!-- One &lt;route&gt; per page. NO route omitted — a missing route means AEO is incomplete. -->
+    <route>
+      <path>REQUIRED — app-router path, e.g. "/" | "/services/implants" | "/about" | "/blog/[slug]"</path>
+      <page_purpose>REQUIRED — one line: what this page is for</page_purpose>
+      <primary_intent>REQUIRED — informational | commercial | navigational | transactional</primary_intent>
+    </route>
+  </site_map>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- AEO ROUTE COVERAGE — REQUIRED (v1.1, 2026-07-06) — THE ENFORCEMENT.   -->
+  <!-- Every route in site_map MUST have an entry here. No page ships without -->
+  <!-- an explicit AEO decision. Deep treatments (full page_skeleton above)   -->
+  <!-- are capped for token safety, but EVERY route gets AT MINIMUM an        -->
+  <!-- answer-first block + a schema type, OR an explicit not_applicable +    -->
+  <!-- reason. This is what makes AEO per-SITE, not per-top-query.            -->
+  <!-- agent.py's validate_aeo_route_coverage() FAILS the run if any route is -->
+  <!-- missing or routes_covered != site_map.total_routes.                    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <aeo_route_coverage>
+    <routes_covered>REQUIRED — integer; MUST equal site_map.total_routes</routes_covered>
+    <full_treatment_count>REQUIRED — how many routes got a full citation_target page_skeleton (≤5)</full_treatment_count>
+    <!-- One &lt;coverage&gt; per route in site_map. -->
+    <coverage>
+      <path>REQUIRED — must match a site_map route path EXACTLY</path>
+      <coverage_level>REQUIRED — full_treatment | answer_block | not_applicable</coverage_level>
+      <citation_target_rank>REQUIRED if full_treatment — the rank of the citation_target in aeo_opportunities that covers this route</citation_target_rank>
+      <target_query>REQUIRED unless not_applicable — the answer-engine question this route should win</target_query>
+      <schema_type>REQUIRED unless not_applicable — FAQPage | HowTo | Article | DefinedTerm | Organization | Product | LocalBusiness</schema_type>
+      <answer_first_sentence>REQUIRED if answer_block — the one-sentence answer this route leads with (engines lift this verbatim)</answer_first_sentence>
+      <not_applicable_reason>REQUIRED if not_applicable — why this route needs no AEO (e.g. "/privacy — legal boilerplate, no query intent")</not_applicable_reason>
+    </coverage>
+  </aeo_route_coverage>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- HANDOFF TO DOWNSTREAM AGENTS — REQUIRED                              -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <handoff>
+    <for_agent name="Social Media Content Agent (Buzz)">
+      Topic clusters most suited to social content (high shareability, emotion, opinion).
+      Hashtag directions: derived from seed keywords and positioning.category.
+      Trending angles to watch: what SERP research showed people are actively discussing.
+    </for_agent>
+    <for_agent name="Ad Creative &amp; Performance Agent (Spark)">
+      High commercial-intent keywords: best candidates for paid search campaigns.
+      Top competitor pages found in SERP research — review for ad copy inspiration.
+      Keyword CPCs (if api mode) or estimated commercial value (if inferred).
+    </for_agent>
+    <for_agent name="Website Copy Agent (Scribe)">
+      Recommended keyword additions or swaps for the landing page based on SERP research.
+      Any quick-win keywords that should be added to the landing page meta or body copy.
+    </for_agent>
+  </handoff>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- DATA CONFIDENCE SUMMARY — REQUIRED                                   -->
+  <!-- Honest accounting of what's real data vs. inferred.                 -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <data_confidence>
+    <mode>REQUIRED — api | tavily-inferred</mode>
+    <what_is_solid>
+      REQUIRED — what in this output is based on real research?
+      e.g. "SERP composition (who ranks) verified via Tavily. Competitor content
+      analyzed via tavily_extract on 6 URLs."
+    </what_is_solid>
+    <what_is_directional>
+      REQUIRED — what is inferred / estimated?
+      e.g. "Demand signals are inferred from SERP depth and forum presence.
+      No real volume data available. Add a DataForSEO key to get real numbers."
+    </what_is_directional>
+    <upgrade_path>
+      REQUIRED — what would improve this output on the next run?
+      e.g. "Add DATAFORSEO_API_KEY to .env to get real monthly search volumes and CPCs."
+    </upgrade_path>
+  </data_confidence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [intake was thin / strategy implied / no user input].
+      Confidence: high | medium | low."
+    </assumption>
+  </assumptions>
+
+</seo_strategy>

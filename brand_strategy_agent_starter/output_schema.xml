@@ -1,0 +1,96 @@
+<!--
+  Canonical output shape. Downstream agents read this structure.
+  Do not rename or reorder top-level sections.
+  Cardinality:
+    - icp.pains, triggers, objections: 2-5 each
+    - positioning.differentiators: 2-4
+    - messaging_pillars.pillar: 3-5
+    - competitor_gaps.competitor: matches intake competitors + any added in research
+    - assumptions.assumption: 0..n; empty when intake was complete
+-->
+<brand_strategy>
+  <meta>
+    <startup_name></startup_name>
+    <generated_on></generated_on>
+    <strategy_version></strategy_version>
+  </meta>
+
+  <summary></summary>
+
+  <icp>
+    <segment></segment>
+    <persona></persona>
+    <job_to_be_done></job_to_be_done>
+    <pains>
+      <pain></pain>
+    </pains>
+    <triggers>
+      <trigger></trigger>
+    </triggers>
+    <objections>
+      <objection></objection>
+    </objections>
+    <buying_intent></buying_intent>
+  </icp>
+
+  <positioning>
+    <category></category>
+    <statement></statement>
+    <what_it_is_not></what_it_is_not>
+    <differentiators>
+      <differentiator></differentiator>
+    </differentiators>
+  </positioning>
+
+  <messaging_pillars>
+    <pillar>
+      <name></name>
+      <message></message>
+      <proof></proof>
+    </pillar>
+  </messaging_pillars>
+
+  <tone_of_voice>
+    <attributes></attributes>
+    <do_words></do_words>
+    <dont_words></dont_words>
+    <sample_sentence></sample_sentence>
+  </tone_of_voice>
+
+  <competitor_deep_dive>
+    <competitor>
+      <name></name>
+      <url></url>
+      <source></source>
+      <their_hero></their_hero>
+      <their_subhead></their_subhead>
+      <their_category></their_category>
+      <their_pricing></their_pricing>
+      <their_value_props></their_value_props>
+      <their_proof></their_proof>
+      <weakness_or_gap></weakness_or_gap>
+      <our_opening></our_opening>
+    </competitor>
+  </competitor_deep_dive>
+
+  <market_gaps>
+    <gap>
+      <opportunity></opportunity>
+      <evidence></evidence>
+      <why_it_matters></why_it_matters>
+      <how_to_claim_it></how_to_claim_it>
+    </gap>
+  </market_gaps>
+
+  <handoff>
+    <for_agent name="Website Copywriting Agent"></for_agent>
+    <for_agent name="Social Media Content Agent"></for_agent>
+    <for_agent name="SEO &amp; Content Strategy Agent"></for_agent>
+    <for_agent name="Ad Creative &amp; Performance Agent"></for_agent>
+    <for_agent name="Sales Outreach Agent"></for_agent>
+  </handoff>
+
+  <assumptions>
+    <assumption></assumption>
+  </assumptions>
+</brand_strategy>

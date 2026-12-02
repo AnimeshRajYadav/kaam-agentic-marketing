@@ -1,0 +1,5 @@
+requests>=2.31.0
+python-dotenv>=1.0.0
+# OpenAI SDK is OPTIONAL — used only by the LLM rationale path (v2).
+# V1 ships without it; deterministic scoring + Python-generated rationale only.
+# openai>=1.40.0

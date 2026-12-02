@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Local agent state - never commit per-startup outputs.
+last_run.xml
+memory/*.json
+findings/*.md
+
+# Allow .gitkeep so empty folders are tracked.
+!memory/.gitkeep
+!findings/.gitkeep
+!examples/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

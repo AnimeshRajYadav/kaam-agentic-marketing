@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Buzz (Social Media Content Agent) v1.0
+
+  This file defines the exact XML shape agent.py must produce and save.
+  Spark (Ad Creative Agent) reads this to pull hook lines for ad copy testing.
+
+  KEY DIFFERENCES from other agents in this system:
+  - post_draft fields contain FULL COPY — not titles, not directions. Actual words.
+  - hook_score is MANDATORY per post. Never blank.
+  - Platform sections are separate — same idea written for two platforms = two entries.
+  - carousel_slides and reel_script are structured sub-elements, not prose.
+  - Content series concepts are a core output, not an afterthought.
+
+  NO fabricated engagement numbers. NO invented follower counts.
+  NO same copy pasted across platforms. NO hook_score below 6 in final output.
+-->
+
+<social_content>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <!-- Multi-business context (v1.1, 2026-07-06) — which business this content is for. -->
+    <business>
+      <business_id>REQUIRED — registry id from businesses.json (northwind | brightsmile | ironworks | rewind | ...)</business_id>
+      <display_name>REQUIRED — business display name</display_name>
+      <posting_live>REQUIRED — true | false. true only if this business's Ayrshare Profile-Key is set (plan upgraded). false = draft-only run.</posting_live>
+    </business>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <content_version>1</content_version>
+    <upstream_lumen_version>REQUIRED — from Lumen meta</upstream_lumen_version>
+    <upstream_scribe_used>true | false</upstream_scribe_used>
+    <upstream_signal_used>true | false</upstream_signal_used>
+    <platforms_covered>REQUIRED — comma-separated: LinkedIn, Instagram, X, TikTok</platforms_covered>
+    <voice_mode>REQUIRED — founder_led | brand_voice | team_member</voice_mode>
+    <posting_cadence>REQUIRED — e.g. "3–5 posts/week" | "1–2 posts/week" | "daily"</posting_cadence>
+    <scheduling_tool_connected>REQUIRED — Ayrshare | Buffer | OpenTweet | none</scheduling_tool_connected>
+    <trend_research_ran>REQUIRED — true | false. Must be true. If false, the output is invalid.</trend_research_ran>
+    <trend_research_summary>
+      REQUIRED — 2–3 sentences: what's moving in this category right now, what formats are
+      dominating competitor accounts, and the biggest content gap Buzz is targeting.
+    </trend_research_summary>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- HOOK LIBRARY — REQUIRED                                              -->
+  <!-- The best hooks generated across all platforms, ranked for Spark.    -->
+  <!-- Spark reads this to test as ad headline variants.                   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <hook_library>
+    <description>
+      The 5 strongest hooks from this content batch, pulled across all platforms
+      and ranked by score. Spark will use these as ad headline test candidates.
+    </description>
+
+    <!-- Repeat <hook> for top 5 hooks. Ordered best-first. -->
+    <hook rank="1">
+      <line>REQUIRED — the exact hook line, as it appears in the post draft</line>
+      <score>REQUIRED — integer 1–10. Rank 1 must be 8 or higher.</score>
+      <platform_source>REQUIRED — which platform's post this hook came from</platform_source>
+      <why_it_works>REQUIRED — one specific sentence: what psychological trigger does this activate?</why_it_works>
+      <spark_ad_potential>high | medium | low — can this translate to a paid ad headline?</spark_ad_potential>
+    </hook>
+
+    <!-- 4 more hooks -->
+
+  </hook_library>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PER-PLATFORM CONTENT PACKAGES                                        -->
+  <!-- One <platform_package> per selected platform. Min 3 posts per pkg.  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ─────────────────────────────────── -->
+  <!-- LINKEDIN PACKAGE (include if selected) -->
+  <!-- ─────────────────────────────────── -->
+  <platform_package platform="LinkedIn">
+
+    <platform_notes>
+      REQUIRED — 2 sentences: the strategic angle Buzz is taking for LinkedIn specifically.
+      What POV is this brand claiming on LinkedIn? What conversation are they entering?
+    </platform_notes>
+
+    <hashtag_set>
+      REQUIRED — 3–5 LinkedIn hashtags. Topic-based. Research-backed.
+      Format: #hashtag (one per line or comma-separated)
+    </hashtag_set>
+
+    <posting_window>
+      REQUIRED — recommended posting times for LinkedIn.
+      General guidance label required: "(General best practice — validate against your analytics)"
+      e.g. "Tuesday–Thursday, 8–10am or 12–1pm in audience's timezone"
+    </posting_window>
+
+    <!-- Repeat <post> for each post draft. Minimum 3 per platform. -->
+    <post>
+      <post_number>1</post_number>
+      <format>text_post | carousel | article | poll</format>
+      <topic>REQUIRED — what this post is about (1 sentence)</topic>
+      <strategic_anchor>REQUIRED — which messaging pillar or ICP pain this addresses</strategic_anchor>
+
+      <hook>REQUIRED — the first line. This is the "above the fold" line on LinkedIn.</hook>
+      <hook_score>REQUIRED — integer 1–10. Must be 6 or above to be included.</hook_score>
+      <hook_score_rationale>REQUIRED — one sentence. Why this score? What would push it to 10?</hook_score_rationale>
+
+      <!-- AUDIENCE FIT (v1.1) — REQUIRED on every post, every platform. Organic reach
+           cannot be demographically targeted (no age/gender selection on organic posts —
+           that's paid ads / Spark). This scores how well the CONTENT fits the ICP, which is
+           the real lever for organic reach. -->
+      <audience_fit>
+        <target_segment>REQUIRED — which ICP persona/segment (from Lumen) this post is aimed at</target_segment>
+        <fit_score>REQUIRED — integer 1–10. Content-to-ICP fit = proxy for organic reach potential</fit_score>
+        <fit_rationale>REQUIRED — one sentence: why it resonates with that segment; what would raise the score</fit_rationale>
+      </audience_fit>
+
+      <!-- For text_post: fill full_copy. For carousel: fill carousel_slides. -->
+      <full_copy>
+        REQUIRED for text_post and article formats.
+        This is the complete caption / post body. Ready to copy-paste and publish.
+        Must follow LinkedIn platform rules: short paragraphs, line breaks for rhythm,
+        soft CTA at the end.
+      </full_copy>
+
+      <carousel_slides>
+        <!-- Only for carousel format. One <slide> per slide. Min 5 slides. -->
+        <slide number="1">
+          <headline>REQUIRED — short headline on this slide (≤ 10 words)</headline>
+          <body>REQUIRED — 1–2 sentences of copy on this slide</body>
+          <visual_direction>OPTIONAL — brief note for the designer on what to show</visual_direction>
+        </slide>
+        <!-- Add slides up to ~10 -->
+      </carousel_slides>
+
+      <cta>REQUIRED — the call-to-action line at the end of the post</cta>
+      <icp_language_used>OPTIONAL — note any ICP language pulled from brand strategy used here</icp_language_used>
+    </post>
+
+    <!-- Add 2+ more <post> blocks -->
+
+  </platform_package>
+
+  <!-- ─────────────────────────────────── -->
+  <!-- X (TWITTER) PACKAGE (include if selected) -->
+  <!-- ─────────────────────────────────── -->
+  <platform_package platform="X">
+
+    <platform_notes>
+      REQUIRED — what POV/conversation is this brand entering on X?
+    </platform_notes>
+
+    <hashtag_set>
+      REQUIRED — 1–2 hashtags max per X post. List the hashtag pool to draw from.
+    </hashtag_set>
+
+    <posting_window>
+      REQUIRED — recommended windows with general-guidance label.
+      e.g. "Weekdays 9–11am or 5–7pm EST (general best practice)"
+    </posting_window>
+
+    <!-- Minimum 3 posts. Include at least 1 thread. -->
+    <post>
+      <post_number>1</post_number>
+      <format>single_tweet | thread</format>
+      <topic>REQUIRED</topic>
+      <strategic_anchor>REQUIRED</strategic_anchor>
+
+      <hook>REQUIRED — for threads, this is tweet #1. For singles, the entire tweet.</hook>
+      <hook_score>REQUIRED — integer 1–10</hook_score>
+      <hook_score_rationale>REQUIRED</hook_score_rationale>
+      <audience_fit>
+        <target_segment>REQUIRED — which ICP segment this post targets</target_segment>
+        <fit_score>REQUIRED — integer 1–10 (content-to-ICP fit / organic reach proxy)</fit_score>
+        <fit_rationale>REQUIRED — one sentence</fit_rationale>
+      </audience_fit>
+
+      <!-- For single_tweet: full_copy is the complete tweet. -->
+      <full_copy>
+        REQUIRED for single_tweet. ≤ 280 characters.
+        Note character count in parentheses at the end.
+      </full_copy>
+
+      <!-- For thread: one <tweet> per tweet in the thread. Min 3 tweets. -->
+      <thread_tweets>
+        <tweet number="1">
+          <copy>REQUIRED — tweet #1 copy. This is the hook. Make it hit.</copy>
+          <char_count>REQUIRED — integer</char_count>
+        </tweet>
+        <!-- Add tweets. End with a CTA tweet. -->
+      </thread_tweets>
+
+      <cta>REQUIRED</cta>
+    </post>
+
+  </platform_package>
+
+  <!-- ─────────────────────────────────── -->
+  <!-- INSTAGRAM PACKAGE (include if selected) -->
+  <!-- ─────────────────────────────────── -->
+  <platform_package platform="Instagram">
+
+    <platform_notes>REQUIRED</platform_notes>
+
+    <hashtag_set>
+      REQUIRED — 5–15 hashtags. Mix of large (50M+ posts), medium (1–5M), and niche (&lt;500K).
+      Format: #hashtag | size: large/medium/niche
+      Placement note: "Add as first comment OR after 3 line breaks in caption."
+    </hashtag_set>
+
+    <posting_window>REQUIRED with general-guidance label.</posting_window>
+
+    <!-- Minimum 3 posts. Mix of formats: at least 1 carousel. -->
+    <post>
+      <post_number>1</post_number>
+      <format>single_image | carousel | reel | story_series</format>
+      <topic>REQUIRED</topic>
+      <strategic_anchor>REQUIRED</strategic_anchor>
+
+      <hook>REQUIRED — the above-the-fold first line. Survives the "more" cutoff.</hook>
+      <hook_score>REQUIRED</hook_score>
+      <hook_score_rationale>REQUIRED</hook_score_rationale>
+      <audience_fit>
+        <target_segment>REQUIRED — which ICP segment this post targets</target_segment>
+        <fit_score>REQUIRED — integer 1–10 (content-to-ICP fit / organic reach proxy)</fit_score>
+        <fit_rationale>REQUIRED — one sentence</fit_rationale>
+      </audience_fit>
+
+      <full_copy>
+        REQUIRED for single_image.
+        Complete caption including hook, body, CTA, and hashtag placement note.
+      </full_copy>
+
+      <carousel_slides>
+        <!-- Slide 1 = hook. Last slide = CTA/follow prompt. -->
+        <slide number="1">
+          <headline>REQUIRED</headline>
+          <body>REQUIRED</body>
+          <visual_direction>OPTIONAL</visual_direction>
+        </slide>
+      </carousel_slides>
+
+      <reel_script>
+        <!-- Only for reel format. -->
+        <hook_seconds>REQUIRED — exactly what to say or show in first 1–3 seconds</hook_seconds>
+        <body_beats>
+          <!-- One <beat> per main point. 3–5 beats for a 30–60 second reel. -->
+          <beat number="1">REQUIRED — what to say/show in this beat (5–10 seconds)</beat>
+        </body_beats>
+        <cta_delivery>REQUIRED — exact words and delivery for the CTA moment</cta_delivery>
+        <audio_suggestion>OPTIONAL — trending audio direction or original audio note</audio_suggestion>
+      </reel_script>
+
+      <cta>REQUIRED</cta>
+      <visual_brief>
+        REQUIRED — 1–2 sentences describing the visual for this post.
+        If Higgsfield or Bloom MCP will generate it, be specific about what to produce.
+      </visual_brief>
+    </post>
+
+  </platform_package>
+
+  <!-- ─────────────────────────────────── -->
+  <!-- TIKTOK PACKAGE (include if selected) -->
+  <!-- ─────────────────────────────────── -->
+  <platform_package platform="TikTok">
+
+    <platform_notes>REQUIRED</platform_notes>
+
+    <hashtag_set>
+      REQUIRED — 3–5 hashtags. Mix #fyp (use sparingly) with niche topic tags.
+    </hashtag_set>
+
+    <posting_window>REQUIRED with general-guidance label.</posting_window>
+
+    <!-- TikTok is video-first. Every post is a reel_script or talking_head_script. -->
+    <post>
+      <post_number>1</post_number>
+      <format>talking_head | screen_recording | text_on_screen | duet_stitch</format>
+      <topic>REQUIRED</topic>
+      <strategic_anchor>REQUIRED</strategic_anchor>
+      <duration_target>REQUIRED — e.g. "30–45 seconds" | "60 seconds" | "15 seconds"</duration_target>
+
+      <hook>REQUIRED — first 3 seconds ONLY. Pattern interrupt. What stops the scroll?</hook>
+      <hook_score>REQUIRED</hook_score>
+      <hook_score_rationale>REQUIRED</hook_score_rationale>
+      <audience_fit>
+        <target_segment>REQUIRED — which ICP segment this post targets</target_segment>
+        <fit_score>REQUIRED — integer 1–10 (content-to-ICP fit / organic reach proxy)</fit_score>
+        <fit_rationale>REQUIRED — one sentence</fit_rationale>
+      </audience_fit>
+
+      <script>
+        <opening>REQUIRED — exact words for first 3 seconds (spoken or text-on-screen)</opening>
+        <body_beats>
+          <beat number="1">REQUIRED — what to say/show. Keep tight. TikTok loses people fast.</beat>
+        </body_beats>
+        <cta_delivery>REQUIRED — last 5 seconds. What to say. How to deliver it.</cta_delivery>
+        <caption>REQUIRED — the TikTok caption (short, punchy, adds context to the video)</caption>
+        <trending_audio_note>OPTIONAL — type of audio that would amplify this video</trending_audio_note>
+      </script>
+
+    </post>
+
+  </platform_package>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CONTENT SERIES CONCEPTS — REQUIRED (2–3 series)                     -->
+  <!-- These give the startup a repeatable content engine.                 -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <content_series>
+
+    <!-- Repeat <series> for each concept. 2 minimum, 3 maximum. -->
+    <series>
+      <series_number>1</series_number>
+      <name>REQUIRED — the series name. Could go in a bio or pinned post.</name>
+      <platform>REQUIRED — which platform(s) this lives on</platform>
+      <format>REQUIRED — what it looks like: carousel | thread | talking_head | text_post | etc.</format>
+      <frequency>REQUIRED — weekly | biweekly | monthly</frequency>
+      <hook_template>
+        REQUIRED — the repeatable opening structure for every episode.
+        e.g. "This week we [X]. Here's what actually happened:"
+        e.g. "Nobody tells you that [Y] until it's too late."
+      </hook_template>
+      <concept_pitch>
+        REQUIRED — 2–3 sentences. What is this series? Why will the ICP follow it?
+        What makes it different from every other account in this category?
+      </concept_pitch>
+      <episode_examples>
+        <!-- 3 example episode titles/hooks so the startup can visualize it -->
+        <episode number="1">REQUIRED — episode title or hook line</episode>
+        <episode number="2">REQUIRED</episode>
+        <episode number="3">REQUIRED</episode>
+      </episode_examples>
+      <strategic_anchor>REQUIRED — which messaging pillar this series builds authority around</strategic_anchor>
+    </series>
+
+  </content_series>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 2-WEEK PUBLISHING CALENDAR — REQUIRED                               -->
+  <!-- Maps posts to days based on cadence from intake.                    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <publishing_calendar>
+    <cadence>REQUIRED — e.g. "3 posts/week = 6 posts over 2 weeks"</cadence>
+
+    <!-- One <day> per publishing day. -->
+    <day>
+      <date_label>REQUIRED — e.g. "Week 1, Monday"</date_label>
+      <platform>REQUIRED</platform>
+      <post_reference>REQUIRED — which post from the platform_package this maps to (post_number)</post_reference>
+      <format>REQUIRED</format>
+      <recommended_time>REQUIRED — e.g. "9:00am (audience timezone)" with general-guidance label</recommended_time>
+      <scheduling_status>draft | scheduled | published — default: draft</scheduling_status>
+    </day>
+
+  </publishing_calendar>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PAST PERFORMANCE SIGNALS — OPTIONAL (added 2026-05-28)              -->
+  <!-- Populated when user opts into Ayrshare past-posts analysis (step 0b). -->
+  <!-- Drives content generation: top_hooks anchor new posts, best_times    -->
+  <!-- anchor schedule, failed_patterns are explicitly avoided.             -->
+  <!-- If user skipped past-posts analysis, this block is OMITTED entirely. -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <past_performance_signals>
+    <analyzed_at>REQUIRED — ISO timestamp when Ayrshare was queried</analyzed_at>
+    <lookback_days>REQUIRED — 30 | 60 | 90</lookback_days>
+    <posts_analyzed>REQUIRED — integer count</posts_analyzed>
+    <platforms_analyzed>REQUIRED — comma-separated platform list from Ayrshare</platforms_analyzed>
+
+    <top_hooks>
+      <!-- 5 hook patterns from top-quartile engagement posts -->
+      <hook rank="1">
+        <pattern>REQUIRED — the structural pattern (e.g. "contrarian-take + receipts")</pattern>
+        <exemplar>REQUIRED — the actual top-performing first line, verbatim</exemplar>
+        <engagement>REQUIRED — likes + comments + shares total for this exemplar</engagement>
+        <platform>REQUIRED — which platform this hook came from</platform>
+      </hook>
+      <!-- Repeat for ranks 2-5 -->
+    </top_hooks>
+
+    <best_post_lengths>
+      <!-- One <length> per platform analyzed -->
+      <length>
+        <platform>REQUIRED</platform>
+        <median_chars>REQUIRED — median character count of top-quartile posts</median_chars>
+        <range>REQUIRED — e.g. "180-420 chars"</range>
+      </length>
+    </best_post_lengths>
+
+    <best_post_times>
+      <!-- Top 3 time buckets -->
+      <time_bucket rank="1">
+        <day_of_week>REQUIRED — Mon|Tue|Wed|Thu|Fri|Sat|Sun</day_of_week>
+        <hour_local>REQUIRED — 0-23 in the user's timezone</hour_local>
+        <timezone>REQUIRED — e.g. "IST" | "PST" | "UTC"</timezone>
+        <engagement_index>REQUIRED — relative to median (1.0 = median, 2.0 = 2x median)</engagement_index>
+      </time_bucket>
+    </best_post_times>
+
+    <best_formats>
+      <!-- Ranked list of formats by engagement -->
+      <format rank="1">
+        <format_name>REQUIRED — single_image | carousel | reel | static_text | video | thread</format_name>
+        <platform>REQUIRED</platform>
+        <engagement_index>REQUIRED — relative to platform median</engagement_index>
+      </format>
+    </best_formats>
+
+    <failed_patterns>
+      <!-- 3 patterns from BOTTOM-quartile posts — explicitly to AVOID -->
+      <pattern>
+        <description>REQUIRED — what the bottom posts had in common (e.g. "generic motivational quotes")</description>
+        <avoid_directive>REQUIRED — Buzz's directive to not repeat (e.g. "no standalone quote posts without specific context")</avoid_directive>
+      </pattern>
+    </failed_patterns>
+
+    <underused_platforms>
+      OPTIONAL — list any connected Ayrshare platforms with low post frequency that could be
+      activated. Format: "platform_name (posts_in_window: N) — opportunity rationale".
+    </underused_platforms>
+
+    <signal_drove_content>
+      REQUIRED — true | false. Confirms Buzz actually USED these signals to shape the new posts.
+      If false, Buzz must explain why (e.g. "signals contradicted brand strategy from Lumen").
+    </signal_drove_content>
+  </past_performance_signals>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- MEDIA ASSETS — OPTIONAL (added 2026-05-28)                          -->
+  <!-- Populated when user provides assets (step 2b answer a/b/d) OR when  -->
+  <!-- Buzz generates assets via Bloom/Higgsfield/Pletor.                  -->
+  <!-- Schema mirrors Spark's <media_assets> — see ad_creative_agent_starter -->
+  <!-- /output_schema.xml for the full shape (asset_strategy, per-asset    -->
+  <!-- enhancement / modifications / generation / aspect_variants).        -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <media_assets>
+    <asset_strategy>REQUIRED — provided | generated | mixed | text_only</asset_strategy>
+    <!-- See Spark's schema for full <asset> structure. Buzz uses identical fields. -->
+  </media_assets>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PRE-PUSH PREVIEW APPROVALS — REQUIRED (added 2026-05-28)            -->
+  <!-- Records per-post user approval before Ayrshare push.                -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <pre_push_preview>
+    <preview_shown_at>REQUIRED — ISO timestamp</preview_shown_at>
+
+    <!-- Repeat <post_approval> per generated post -->
+    <post_approval>
+      <post_reference>REQUIRED — platform_package.post_number from this run</post_reference>
+      <platform>REQUIRED</platform>
+      <approved>REQUIRED — true | false</approved>
+      <approval_action>REQUIRED — Y | N | Edit</approval_action>
+      <rejection_reason>REQUIRED if approval_action=N — user's stated reason</rejection_reason>
+      <edit_iterations>OPTIONAL — count of edit/regenerate cycles before final Y/N</edit_iterations>
+      <final_caption_changed>OPTIONAL — true if user-requested edits altered the original caption</final_caption_changed>
+    </post_approval>
+
+    <hashtag_strategy>
+      <!-- Top 10 hashtags shown in preview, ranked by composite score -->
+      <strategy_note>
+        REQUIRED — 2 sentences explaining derivation:
+        "Top 10 hashtags ranked by engagement-velocity × low-saturation × ICP-relevance.
+        Sourced from {sources: past_performance | signal_keywords | tavily_trend | pletor}."
+      </strategy_note>
+      <hashtag rank="1">
+        <tag>REQUIRED — exact hashtag including #</tag>
+        <source>REQUIRED — past_performance | signal_keyword | tavily_trend | pletor_extractor | brand_native</source>
+        <platform>REQUIRED — which platform this hashtag is optimal for</platform>
+        <relevance_score>REQUIRED — high | medium | low</relevance_score>
+      </hashtag>
+    </hashtag_strategy>
+  </pre_push_preview>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SCHEDULED POSTS — OPTIONAL (added 2026-05-28)                       -->
+  <!-- Only populated when user approves per-post + Ayrshare push succeeds.-->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <scheduled_posts>
+    <business_id>REQUIRED (v1.1) — the business these posts were pushed to (from businesses.json). Every push in a run targets ONE business's Ayrshare profile.</business_id>
+    <ayrshare_plan>REQUIRED — Free | Premium | Launch | Business | Enterprise (detected at first push)</ayrshare_plan>
+    <profile_key_used>REQUIRED — true | false. true = routed via this business's Profile-Key; false = default single account.</profile_key_used>
+    <plan_warning_acknowledged>REQUIRED if plan=Free — true (user confirmed immediate-publishing) | false</plan_warning_acknowledged>
+
+    <!-- Repeat <scheduled_post> per Y-approved post that got pushed -->
+    <scheduled_post>
+      <post_reference>REQUIRED — platform_package.post_number</post_reference>
+      <ayrshare_post_id>REQUIRED — the id returned by POST /api/post</ayrshare_post_id>
+      <per_platform_post_ids>OPTIONAL — Ayrshare's per-platform native IDs (Instagram media_id, etc.)</per_platform_post_ids>
+      <platforms_published>REQUIRED — comma-separated</platforms_published>
+      <scheduled_for>REQUIRED — ISO timestamp (or "immediate" if Free plan)</scheduled_for>
+      <live_urls>OPTIONAL — public URLs if Ayrshare returned them</live_urls>
+      <push_status>REQUIRED — scheduled | live | failed</push_status>
+      <push_error>OPTIONAL — error message if push_status=failed</push_error>
+    </scheduled_post>
+
+    <skipped_count>REQUIRED — count of posts user said N to</skipped_count>
+    <abort_invoked>REQUIRED — true | false (did user issue "abort scheduling" mid-flow?)</abort_invoked>
+  </scheduled_posts>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- HANDOFF TO SPARK — REQUIRED                                          -->
+  <!-- Spark reads this to know what to test as paid ad hooks.             -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <handoff>
+    <for_agent name="Ad Creative Agent (Spark)">
+      <top_hooks_for_testing>
+        REQUIRED — copy the top 3 hooks from hook_library here verbatim.
+        These are the organic post hooks with highest Spark ad potential.
+        Spark should A/B test these as headline variants in paid campaigns.
+      </top_hooks_for_testing>
+      <pain_language_that_landed>
+        REQUIRED — which ICP pain phrases appeared in the highest-scoring hooks.
+        Spark should use these exact phrases in ad copy.
+      </pain_language_that_landed>
+      <cta_language_established>
+        REQUIRED — which CTA phrasing is being used in organic content.
+        Spark should keep paid CTAs consistent with organic language.
+      </cta_language_established>
+      <formats_to_test_in_ads>
+        REQUIRED — based on what Buzz produced, which formats would translate best
+        to paid ads? (e.g. "Carousel format used on Instagram → test as FB/IG ad carousel")
+      </formats_to_test_in_ads>
+    </for_agent>
+  </handoff>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [intake was thin / strategy implied / trend research suggested].
+      Confidence: high | medium | low."
+    </assumption>
+  </assumptions>
+
+</social_content>

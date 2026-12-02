@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OUTPUT SCHEMA — Spark (Ad Creative & Performance Agent) v1.0
+
+  FUNDAMENTALLY DIFFERENT from other agent schemas in this system.
+  Every ad lives inside a TEST STRUCTURE. The unit of output is an ad_set (a test),
+  not a standalone ad. Each ad_set contains a hypothesis, variants, and kill criteria.
+
+  HARD RULES enforced by validate_spark_output():
+  - Character counts must be within platform limits (checked automatically)
+  - No raw performance projections without a named benchmark source
+  - No fabricated social proof or customer numbers
+  - Message-match score required per ad set
+  - Every ad set needs hypothesis + ≥2 variants + success_metrics + kill_criteria
+-->
+
+<ad_campaign>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- META — REQUIRED                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <meta>
+    <startup_name>REQUIRED</startup_name>
+    <generated_on>YYYY-MM-DD</generated_on>
+    <campaign_version>1</campaign_version>
+    <upstream_lumen_version>REQUIRED</upstream_lumen_version>
+    <upstream_scribe_used>true | false</upstream_scribe_used>
+    <upstream_signal_used>true | false</upstream_signal_used>
+    <upstream_buzz_used>true | false</upstream_buzz_used>
+    <platforms_covered>REQUIRED — comma-separated: Meta | Google | LinkedIn | TikTok</platforms_covered>
+    <campaign_objective>REQUIRED — conversion | consideration | awareness | retargeting</campaign_objective>
+    <budget_tier>REQUIRED — micro | small | proper | full</budget_tier>
+    <funnel_stages_targeted>REQUIRED — cold | warm | hot | mixed</funnel_stages_targeted>
+    <proof_status>REQUIRED — real_proof_available | proof_gaps_flagged | mixed</proof_status>
+    <competitor_ads_researched>REQUIRED — true | false. Must be true.</competitor_ads_researched>
+    <scribe_message_match_summary>
+      REQUIRED — overall summary of message-match check across all ad sets.
+      "Landing page hero: '[Scribe hero]'. Ads align on: [themes]. Mismatches flagged: [list or none]."
+    </scribe_message_match_summary>
+  </meta>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- COMPETITOR AD INTELLIGENCE — REQUIRED                                -->
+  <!-- What's already running in this category. Spark researched this.     -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <competitor_ad_intelligence>
+    <summary>
+      REQUIRED — 2–3 sentences: what are competitors doing in paid ads right now?
+      What hooks are they using? What's oversaturated? What's the gap?
+    </summary>
+
+    <!-- One <competitor_ad> per competitor analyzed. Min 2. -->
+    <competitor_ad>
+      <brand>REQUIRED — competitor name</brand>
+      <observed_hook>REQUIRED — the hook/angle they're using (paraphrased — not copied)</observed_hook>
+      <format>REQUIRED — static image | video | carousel | search text</format>
+      <what_they_own>REQUIRED — what positioning/message they're dominating</what_they_own>
+      <gap_opportunity>REQUIRED — what angle they're NOT taking that this startup could own</gap_opportunity>
+    </competitor_ad>
+
+  </competitor_ad_intelligence>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- HOOK CANDIDATES — REQUIRED                                           -->
+  <!-- Pulled from Buzz's hook_library + competitor research.              -->
+  <!-- These feed into ad set variant headline slots.                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <hook_candidates>
+    <source_note>
+      REQUIRED — explain where these hooks came from:
+      "Hooks 1–3 sourced from Buzz's hook_library (spark_ad_potential: high).
+       Hooks 4–5 derived from ICP pain language in Lumen's strategy + competitor gap analysis."
+    </source_note>
+
+    <!-- Repeat <hook> for each candidate. Min 5. -->
+    <hook rank="1">
+      <line>REQUIRED — exact hook line for testing</line>
+      <char_count>REQUIRED — integer. Must be within the tightest platform limit it'll be used in.</char_count>
+      <origin>buzz_hook_library | icp_pain_language | competitor_gap | original</origin>
+      <funnel_stage_fit>cold | warm | hot | all</funnel_stage_fit>
+      <platform_fit>REQUIRED — which platforms this hook is suited for and why</platform_fit>
+      <paid_adaptation_note>
+        OPTIONAL — how this hook changes from its organic version for a paid context.
+        e.g. "Original Buzz hook was 22 words — trimmed to 8 for Meta headline slot."
+      </paid_adaptation_note>
+    </hook>
+
+  </hook_candidates>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- AD SETS (TEST UNITS) — REQUIRED                                      -->
+  <!-- One <ad_set> per test. Min 2 ad sets total across all platforms.    -->
+  <!-- Each ad set = one isolated variable being tested.                   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+
+  <ad_set>
+    <ad_set_number>1</ad_set_number>
+    <platform>REQUIRED — Meta | Google | LinkedIn | TikTok</platform>
+    <objective>REQUIRED — conversion | traffic | awareness | engagement | lead_generation</objective>
+    <funnel_stage>REQUIRED — cold | warm | hot</funnel_stage>
+    <variable_being_tested>
+      REQUIRED — exactly ONE variable: hook | audience | offer | format | creative_style
+      The other elements are held constant across variants.
+    </variable_being_tested>
+
+    <hypothesis>
+      REQUIRED — complete sentence format:
+      "We believe [audience segment] will respond to [specific hook/offer/angle] because
+      [reason grounded in ICP data from Lumen]. We'll know it worked if [metric] reaches
+      [threshold] within [timeframe] on a budget of [$X]."
+    </hypothesis>
+
+    <audience_targeting>
+      <!-- Fill the section relevant to the platform. Leave others empty or omit. -->
+
+      <meta_targeting>
+        <custom_audiences>OPTIONAL — website visitors, email list, video viewers, etc.</custom_audiences>
+        <lookalike_source>OPTIONAL — if using lookalikes, what's the seed audience?</lookalike_source>
+        <interest_targeting>
+          <!-- Only real Meta interest categories. Verify via research before listing. -->
+          <interest>REQUIRED — exact Meta interest category name | estimated audience size if known</interest>
+        </interest_targeting>
+        <demographic_filters>REQUIRED — age range, location, language. Keep narrow for tests.</demographic_filters>
+        <placement>REQUIRED — Feed | Stories | Reels | Audience Network | All placements</placement>
+      </meta_targeting>
+
+      <google_targeting>
+        <campaign_type>Search | Display | Performance Max | YouTube</campaign_type>
+        <match_types>Exact | Phrase | Broad — specify per keyword</match_types>
+        <!-- Keywords sourced from Signal's commercial/transactional keyword list -->
+        <keywords>
+          <keyword>
+            <phrase>REQUIRED — exact keyword phrase</phrase>
+            <match_type>exact | phrase | broad</match_type>
+            <signal_intent>OPTIONAL — intent from Signal: commercial | transactional</signal_intent>
+          </keyword>
+        </keywords>
+        <negative_keywords>REQUIRED — list at least 5 negative keywords to prevent wasted spend</negative_keywords>
+      </google_targeting>
+
+      <linkedin_targeting>
+        <job_titles>REQUIRED — exact LinkedIn job title targeting options</job_titles>
+        <seniority>REQUIRED — Entry | Associate | Senior | Manager | Director | VP | CXO | Partner | Owner</seniority>
+        <industries>REQUIRED — LinkedIn industry categories</industries>
+        <company_size>REQUIRED — LinkedIn company size ranges (e.g. 11-50, 51-200)</company_size>
+        <geo>REQUIRED — location targeting</geo>
+        <cost_note>
+          REQUIRED — note the CPM estimate for this audience:
+          "(LinkedIn CPM typically $50–$150 for professional targeting — verify against current rates)"
+        </cost_note>
+      </linkedin_targeting>
+
+    </audience_targeting>
+
+    <message_match_check>
+      <scribe_hero>REQUIRED — pull exact hero from Scribe's output</scribe_hero>
+      <this_ad_hook>REQUIRED — the hook used in this ad set's control variant</this_ad_hook>
+      <match_score>REQUIRED — high | medium | low</match_score>
+      <match_rationale>REQUIRED — one sentence explaining why this score</match_rationale>
+      <mismatch_flag>
+        REQUIRED — if match_score is low or medium, describe the specific disconnect
+        and what must change (ad or landing page) before spending budget.
+        If high: "No mismatch detected."
+      </mismatch_flag>
+    </message_match_check>
+
+    <!-- ─────────────────────────── -->
+    <!-- VARIANTS — min 2 per ad set -->
+    <!-- ─────────────────────────── -->
+    <variants>
+
+      <variant label="A" role="control">
+        <description>REQUIRED — what this variant tests (1 sentence)</description>
+        <format>REQUIRED — single_image | video | carousel | search_rsa | message_ad</format>
+
+        <!-- META COPY FIELDS — fill if platform = Meta -->
+        <meta_copy>
+          <primary_text_hook>
+            REQUIRED — first 125 characters only. This is what shows before "See More".
+            Character count: [N]/125
+          </primary_text_hook>
+          <primary_text_full>
+            REQUIRED — full primary text (up to 2,200 chars if needed).
+            The hook must be in the first 125.
+          </primary_text_full>
+          <headline>REQUIRED — ≤ 27 characters. Character count: [N]/27</headline>
+          <description>OPTIONAL — ≤ 27 characters. Character count: [N]/27</description>
+          <cta_button>REQUIRED — exact Meta CTA button option</cta_button>
+          <visual_brief>REQUIRED — 2 sentences describing the image or video for this variant. Specific enough for Higgsfield or Bloom to generate.</visual_brief>
+        </meta_copy>
+
+        <!-- GOOGLE RSA FIELDS — fill if platform = Google -->
+        <google_rsa>
+          <!-- Include 8–10 headlines. Each ≤ 30 chars. Must work in any combination. -->
+          <headline slot="1">REQUIRED — ≤ 30 chars. Count: [N]/30</headline>
+          <headline slot="2">REQUIRED — ≤ 30 chars. Count: [N]/30</headline>
+          <headline slot="3">REQUIRED — ≤ 30 chars. Count: [N]/30</headline>
+          <!-- Continue to slot 10 minimum -->
+          <!-- Include 2–4 descriptions. Each ≤ 90 chars. -->
+          <description slot="1">REQUIRED — ≤ 90 chars. Count: [N]/90</description>
+          <description slot="2">REQUIRED — ≤ 90 chars. Count: [N]/90</description>
+          <display_url_path1>OPTIONAL — ≤ 15 chars</display_url_path1>
+          <display_url_path2>OPTIONAL — ≤ 15 chars</display_url_path2>
+          <pinning_notes>OPTIONAL — which headlines to pin to position 1 or 2, if any</pinning_notes>
+        </google_rsa>
+
+        <!-- LINKEDIN COPY FIELDS — fill if platform = LinkedIn -->
+        <linkedin_copy>
+          <intro_text_hook>
+            REQUIRED — first 150 characters. Visible before "See More".
+            Character count: [N]/150
+          </intro_text_hook>
+          <intro_text_full>REQUIRED — full intro text up to 600 chars</intro_text_full>
+          <headline>REQUIRED — ≤ 70 chars. Count: [N]/70</headline>
+          <cta_button>REQUIRED — exact LinkedIn CTA option</cta_button>
+          <visual_brief>REQUIRED — image/video description</visual_brief>
+        </linkedin_copy>
+
+        <!-- TIKTOK SCRIPT — fill if platform = TikTok -->
+        <tiktok_script>
+          <hook_seconds>REQUIRED — exact words/visuals for first 3 seconds</hook_seconds>
+          <body_beats>
+            <beat number="1">REQUIRED — what to say/show in this beat</beat>
+            <!-- 3–5 beats for a 30–60 second ad -->
+          </body_beats>
+          <cta_delivery>REQUIRED — last 5 seconds, exact delivery</cta_delivery>
+          <caption>REQUIRED — ≤ 100 chars. Count: [N]/100</caption>
+          <audio_direction>OPTIONAL — trending audio style or original audio note</audio_direction>
+        </tiktok_script>
+
+        <proof_used>
+          REQUIRED — one of:
+          (a) Real: "SOURCE: [exact proof from intake — metric, quote, or logo]"
+          (b) None: "No proof used in this variant — copy relies on hook and offer clarity"
+          (c) Gap: "PROOF GAP — this variant would perform significantly better with: [specific proof type]"
+        </proof_used>
+
+      </variant>
+
+      <variant label="B" role="challenger">
+        <!-- Same structure as variant A. The ONE variable that differs from A must be clear. -->
+        <what_differs_from_A>
+          REQUIRED — one sentence: "Variant B tests a [different hook / different audience / different offer]
+          while holding [everything else] constant."
+        </what_differs_from_A>
+        <!-- Fill same copy fields as variant A, with the one changed element -->
+      </variant>
+
+      <!-- Add variant C if budget_tier is "proper" or "full" -->
+
+    </variants>
+
+    <budget_allocation>
+      <daily_budget_per_variant>REQUIRED — $ amount. Based on budget_tier from intake.</daily_budget_per_variant>
+      <test_duration_days>REQUIRED — how many days before evaluating results</test_duration_days>
+      <total_test_budget>REQUIRED — daily × variants × days = $ total</total_test_budget>
+      <budget_rationale>REQUIRED — why this daily budget for this test duration?</budget_rationale>
+    </budget_allocation>
+
+    <success_metrics>
+      <!-- What we're looking for to declare a winner -->
+      <primary_metric>REQUIRED — CTR | CPC | CPL | ROAS | conversion_rate | impressions</primary_metric>
+      <primary_metric_threshold>
+        REQUIRED — the minimum acceptable result.
+        If you cite a benchmark range, name the source:
+        "CTR above [X]% (Meta [objective] average per [source — must be research-backed, not invented])"
+        If no benchmark found: "CTR above [X]% (internal threshold — no external benchmark available)"
+      </primary_metric_threshold>
+      <secondary_metrics>OPTIONAL — additional signals to watch (e.g. scroll depth, time-on-page after click)</secondary_metrics>
+      <minimum_spend_before_evaluation>
+        REQUIRED — minimum $ to spend before judging results.
+        Rule of thumb: Meta = $50–$100 per variant before drawing conclusions.
+        Google Search = enough clicks to have statistical signal (usually 50–100 clicks per variant).
+      </minimum_spend_before_evaluation>
+    </success_metrics>
+
+    <kill_criteria>
+      REQUIRED — complete sentence:
+      "Pause this variant if it has not reached [primary_metric_threshold] after spending
+      [$minimum_spend_before_evaluation] over [test_duration_days] days. At that point,
+      shift remaining budget to the winning variant."
+    </kill_criteria>
+
+    <creative_refresh_timeline>
+      REQUIRED — when to introduce new variants to fight fatigue:
+      "Monitor frequency. If frequency exceeds [3 for Meta / 1.5 for TikTok] or CTR drops
+      more than 20% week-over-week, introduce new creative. Planned refresh: week [N]."
+    </creative_refresh_timeline>
+
+  </ad_set>
+
+  <!-- Add more <ad_set> blocks for additional tests / platforms -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- MEDIA ASSETS — REQUIRED (added 2026-05-28)                          -->
+  <!-- Tracks every visual asset across all ad sets: provided, enhanced,   -->
+  <!-- modified, generated. Aspect-ratio variants per platform.            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <media_assets>
+    <asset_strategy>
+      REQUIRED — one of: provided | generated | mixed (user uploaded some + Spark generated others)
+    </asset_strategy>
+
+    <!-- Repeat <asset> per logical visual (one asset may have multiple aspect-ratio variants). -->
+    <asset>
+      <asset_id>REQUIRED — bloom_id | pletor_id | higgsfield_id (the upstream service's identifier)</asset_id>
+      <provider>REQUIRED — bloom | pletor | higgsfield | userupload</provider>
+      <source>REQUIRED — provided | generated</source>
+      <linked_ad_sets>REQUIRED — list of ad_set_numbers + variant labels using this asset</linked_ad_sets>
+
+      <!-- If source = provided (user uploaded or pasted URL) -->
+      <original_uri>OPTIONAL — original upload URL or user-pasted URL</original_uri>
+
+      <!-- Enhancement step (always runs when source = provided) -->
+      <enhancement>
+        <was_enhanced>REQUIRED — true | false (false only if enhancement infeasible / e.g. video without Pletor auth)</was_enhanced>
+        <enhancement_method>OPTIONAL — "bloom_edit_image: upscale + lighting" | "pletor upscale_video" | "manual recommended"</enhancement_method>
+        <user_approved_enhanced>REQUIRED if was_enhanced=true — user confirmed they want the enhanced version (true) or reverted to original (false)</user_approved_enhanced>
+      </enhancement>
+
+      <!-- Modification step (when user requested modifications via MCQ option b/c/d) -->
+      <modifications>
+        <was_modified>REQUIRED — true | false</was_modified>
+        <modification_intent>OPTIONAL — user's stated intent: "background swap to studio" | "brand-color overlay" | "create 3 lifestyle variants" | free-text</modification_intent>
+        <modification_method>OPTIONAL — "bloom_generate_image with reference" | "pletor Composer node" | etc.</modification_method>
+      </modifications>
+
+      <!-- Generation step (when source = generated, no upload) -->
+      <generation>
+        <chosen_concept>OPTIONAL — which of the 3 proposed concepts (A/B/C/other) the user picked</chosen_concept>
+        <concept_description>OPTIONAL — 1-sentence visual brief that drove the generation</concept_description>
+        <prompt_used>OPTIONAL — full prompt sent to bloom_generate_image / pletor / higgsfield</prompt_used>
+        <canvas_design_principles_applied>OPTIONAL — composition principles referenced from canvas-design skill (e.g. "rule of thirds", "high-contrast bold direction", "minimal refined")</canvas_design_principles_applied>
+      </generation>
+
+      <!-- Aspect-ratio variants produced per platform -->
+      <aspect_variants>
+        <variant>
+          <ratio>REQUIRED — "1:1" | "9:16" | "1.91:1" | "16:9" | "4:5"</ratio>
+          <platform>REQUIRED — Meta Feed | IG Stories | Reels | TikTok | LinkedIn | YouTube</platform>
+          <variant_asset_id>REQUIRED — asset_id of this specific ratio variant (output of bloom_resize_image or pletor)</variant_asset_id>
+        </variant>
+        <!-- One <variant> per platform/format this asset is used in -->
+      </aspect_variants>
+
+      <final_url>OPTIONAL — public URL where the final asset can be previewed (e.g. bloom CDN URL)</final_url>
+    </asset>
+
+    <!-- Add more <asset> blocks as needed -->
+
+  </media_assets>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PRE-PUSH PREVIEW APPROVALS — REQUIRED (added 2026-05-28)            -->
+  <!-- Records per-variant user approval before the brief is finalized.    -->
+  <!-- Mandatory gate before any platform push or media generation lock-in.-->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <pre_push_preview>
+    <preview_shown_at>REQUIRED — ISO timestamp when preview cards were shown</preview_shown_at>
+    <preview_method>REQUIRED — "chat_preview_cards" (default) | "notion_inline" | other</preview_method>
+
+    <!-- Repeat <variant_approval> per (ad_set_number, variant_label). -->
+    <variant_approval>
+      <ad_set_number>REQUIRED</ad_set_number>
+      <variant_label>REQUIRED — A | B | C</variant_label>
+      <approved>REQUIRED — true | false</approved>
+      <rejected_reason>REQUIRED if approved=false — user's stated reason</rejected_reason>
+      <user_modifications_requested>OPTIONAL — free-text: what the user wants changed before re-preview</user_modifications_requested>
+      <reapproved_after_modifications>OPTIONAL — true | false (if a second preview was shown post-modification)</reapproved_after_modifications>
+    </variant_approval>
+
+    <hashtag_strategy>
+      <!-- Top hashtags shown in the preview, derived from real sources -->
+      <strategy_note>
+        REQUIRED — 1-2 sentences explaining hashtag derivation:
+        "Top 5 hashtags ranked by engagement-velocity × low-saturation × ICP-relevance.
+        Sourced from Signal.commercial_keywords + Tavily current-trend search on {date}."
+      </strategy_note>
+      <hashtag rank="1">
+        <tag>REQUIRED — exact hashtag including #</tag>
+        <source>REQUIRED — signal_keyword | tavily_trend | pletor_extractor | brand_native</source>
+        <relevance_score>REQUIRED — high | medium | low</relevance_score>
+      </hashtag>
+      <!-- Up to 10 hashtags ranked. Show top 5 in preview, the other 5 as backup. -->
+    </hashtag_strategy>
+
+  </pre_push_preview>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- CAMPAIGN STRUCTURE OVERVIEW — REQUIRED                               -->
+  <!-- How all ad sets relate to each other. The campaign architecture.    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <campaign_structure_overview>
+    <launch_sequence>
+      REQUIRED — in what order do these ad sets launch?
+      e.g. "Launch Ad Set 1 (cold awareness) first. After 7 days, launch Ad Set 2
+      (warm retargeting) seeded with Ad Set 1's website visitors."
+    </launch_sequence>
+    <total_campaign_budget>REQUIRED — sum of all ad set budgets</total_campaign_budget>
+    <platform_split>
+      REQUIRED — if multi-platform, how is budget split and why?
+      e.g. "70% Meta (cheaper CPM for cold audiences), 30% LinkedIn (job title precision for warm)"
+    </platform_split>
+    <week_by_week_plan>
+      REQUIRED — what happens each week:
+      Week 1: [launch, observe]
+      Week 2: [cut losers, scale winner]
+      Week 3: [creative refresh if needed]
+      Week 4: [evaluate, decide to continue/pause/expand]
+    </week_by_week_plan>
+  </campaign_structure_overview>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- COST SUMMARY — REQUIRED (v1.1, 2026-07-06) — "what you will pay"      -->
+  <!-- Aggregates ALL costs into one honest picture, split by who charges.  -->
+  <!-- Presented to the owner BEFORE any push (CLAUDE.md step 5c). Ad spend  -->
+  <!-- is capped by the budgets set here; the ad platforms bill it directly. -->
+  <!-- agent.py validate_cost_summary() checks ad_spend total == sum of      -->
+  <!-- ad_set budgets so the number can't drift from the plan.              -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <cost_summary>
+    <currency>REQUIRED — the currency all figures are in (e.g. USD). State it once.</currency>
+
+    <!-- BUCKET 1: AD SPEND — charged BY the ad platforms to the owner's card on file
+         in each platform's ad manager. The agent never touches this money; it is
+         capped by the budgets in each ad_set's budget_allocation. -->
+    <ad_spend>
+      <billed_by>Meta / Google / TikTok / LinkedIn ad platforms — directly to your card in each platform's Ads Manager billing. Not the agent, not Pipeboard.</billed_by>
+      <!-- One <platform_line> per platform in this campaign -->
+      <platform_line>
+        <platform>REQUIRED — Meta | Google | TikTok | LinkedIn</platform>
+        <ad_sets_on_platform>REQUIRED — how many ad sets run here</ad_sets_on_platform>
+        <subtotal>REQUIRED — $ sum of those ad sets' total_test_budget</subtotal>
+      </platform_line>
+      <ad_spend_total>REQUIRED — $ sum of ALL ad_set total_test_budget values. MUST equal campaign_structure_overview.total_campaign_budget.</ad_spend_total>
+      <spend_is_capped>REQUIRED — true. State plainly: platforms never spend more than these budgets; kill-criteria cut losers earlier.</spend_is_capped>
+    </ad_spend>
+
+    <!-- BUCKET 2: VISUAL GENERATION — credits spent generating ad creative. Charged by
+         the generation tool's own billing (Higgsfield / Bloom / Pletor credits). Use each
+         tool's get_cost preflight where available; if unknown, say "unknown — preflight at push". -->
+    <visual_generation>
+      <assets_to_generate>REQUIRED — integer count of images/videos Spark will generate for this campaign (0 if all provided by user)</assets_to_generate>
+      <!-- One <gen_line> per generation tool used -->
+      <gen_line>
+        <tool>REQUIRED — higgsfield | bloom | pletor</tool>
+        <asset_type>REQUIRED — video | image | resize</asset_type>
+        <count>REQUIRED — how many generations</count>
+        <estimated_credits>REQUIRED — credits (from the tool's get_cost preflight) or "unknown — preflight at push"</estimated_credits>
+      </gen_line>
+      <visual_notes>REQUIRED — 1 line: e.g. "Pletor showed 0 credits — top up before generating" or "all creative provided, $0".</visual_notes>
+    </visual_generation>
+
+    <!-- BUCKET 3: TOOL / SOFTWARE — the pipeline itself. -->
+    <tool_costs>
+      <line>OpenRouter (ad copy generation): $0 — free models</line>
+      <line>Pipeboard (campaign push): free plan</line>
+      <line>Tavily (competitor research): included in existing key</line>
+      <additional_notes>REQUIRED — any non-free tool the owner should know about this run</additional_notes>
+    </tool_costs>
+
+    <owner_pays_summary>
+      REQUIRED — the bottom line in plain words:
+      "To run this campaign you pay: (1) up to $[ad_spend_total] in ad spend, billed by the
+      platforms directly; (2) [$X or N credits] for visual generation; (3) $0 in tool/software.
+      Nothing is charged until you set budgets in the platforms and approve the push."
+    </owner_pays_summary>
+  </cost_summary>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- PROOF GAP REPORT — REQUIRED                                          -->
+  <!-- Every proof gap across all ad sets in one place.                    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <proof_gap_report>
+    <total_gaps>REQUIRED — integer. Number of proof gaps flagged across all variants.</total_gaps>
+    <!-- One <gap> per flagged gap -->
+    <gap>
+      <ad_set_reference>REQUIRED — which ad set + variant</ad_set_reference>
+      <proof_type_needed>REQUIRED — what would unlock the best-performing version of this variant</proof_type_needed>
+      <impact>high | medium | low — how much would real proof improve this variant's performance?</impact>
+      <collection_suggestion>REQUIRED — how could the startup collect this proof? What to ask, who to ask.</collection_suggestion>
+    </gap>
+  </proof_gap_report>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- INDUSTRY BENCHMARKS USED — REQUIRED                                  -->
+  <!-- All benchmarks cited in success_metrics must be listed here.        -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <benchmarks_used>
+    <disclaimer>
+      REQUIRED — must appear verbatim:
+      "All benchmarks below are industry reference ranges, not predictions for this specific account.
+      Actual performance depends on creative quality, audience fit, landing page conversion rate,
+      budget, and market conditions at time of launch. These numbers are starting thresholds —
+      replace them with account-specific baselines after 2–3 weeks of live data."
+    </disclaimer>
+    <!-- One <benchmark> per metric cited -->
+    <benchmark>
+      <metric>REQUIRED — e.g. "Meta conversion campaign CTR"</metric>
+      <range>REQUIRED — e.g. "0.9%–2.0%"</range>
+      <source>REQUIRED — where this came from: tavily_search result, platform documentation, industry report. NOT invented.</source>
+    </benchmark>
+  </benchmarks_used>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- ASSUMPTIONS — REQUIRED                                               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <assumptions>
+    <assumption>
+      Format: "Assumed [X] because [intake was thin / no benchmark found / strategy implied].
+      Confidence: high | medium | low. If wrong: [what to adjust]."
+    </assumption>
+  </assumptions>
+
+</ad_campaign>
