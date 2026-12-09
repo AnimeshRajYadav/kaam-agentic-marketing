@@ -53,6 +53,8 @@ EXAMPLES_DIR.mkdir(exist_ok=True)
 FINDINGS_DIR.mkdir(exist_ok=True)
 
 load_dotenv(ROOT / ".env", override=False)
+# Shared fallback: one .env at the repo root serves every agent (per-agent .env wins).
+load_dotenv(ROOT.parent / ".env", override=False)
 
 APOLLO_API_KEY = os.environ.get("APOLLO_API_KEY", "").strip()
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "").strip()

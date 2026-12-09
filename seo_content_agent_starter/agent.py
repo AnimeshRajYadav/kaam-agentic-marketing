@@ -52,6 +52,8 @@ FINDINGS_DIR.mkdir(exist_ok=True)
 # Auto-load .env from project root. python-dotenv respects existing env vars
 # (override=False) so shell-set values win over .env values.
 load_dotenv(ROOT / ".env", override=False)
+# Shared fallback: one .env at the repo root serves every agent (per-agent .env wins).
+load_dotenv(ROOT.parent / ".env", override=False)
 
 BASE_URL = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 MAX_TOKENS = 8192

@@ -6,7 +6,7 @@
 # corpus venv, then runs the integration verifier.
 #
 # Usage:
-#     cd ~/Documents/KAAM
+#     cd kaam-agentic-marketing
 #     chmod +x setup_mac.sh
 #     ./setup_mac.sh
 #
@@ -79,7 +79,7 @@ echo "=== [3/3] Running verify_integrations.py ==="
 "$PY" verify_integrations.py || {
   echo ""
   echo "⚠️  Verifier reported FAIL(s). Common causes:"
-  echo "    - knowledge-base/skills/ not copied → run: (cd knowledge-base && ./install_skills.sh)"
+  echo "    - a required file is missing → check the FAIL detail above"
   echo "    - a framework .md missing under an agent → check the FAIL detail above"
   exit 1
 }
@@ -88,12 +88,13 @@ echo ""
 echo "============================================================"
 echo "✅ Python environments built + integrations verified."
 echo ""
-echo "Next (manual — see MIGRATION_TO_MAC.md):"
-echo "  §4  Restore MCP servers   (claude mcp add ...) + restart + /mcp Apify OAuth"
-echo "  §5  Reinstall plugins     (/plugin install firecrawl@… figma@…)"
-echo "  §6  Re-home the memory dir (~/.claude/projects/-Users-<you>-Documents-KAAM/memory/)"
-echo "  §7  git clone ruvnet/claude-flow ~/ruflo   (optional reference playbooks)"
-echo "  §8  Log in → account connectors auto-reconnect"
+if [[ ! -f ".env" ]]; then
+  cp .env.example .env
+  echo "Created .env from .env.example — add your OPENROUTER_API_KEY to it."
+fi
+echo "Next: edit .env (only OPENROUTER_API_KEY is required), then:"
+echo "  source .venv/bin/activate"
+echo "  python marketing_main_agent_starter/orchestrator.py --startup <slug> --mode full"
 echo "============================================================"
 echo ""
 echo "To use an agent venv in your shell:  source .venv/bin/activate"

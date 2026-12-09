@@ -246,6 +246,7 @@ def main():
     args = p.parse_args()
 
     load_dotenv(HERE / ".env")
+    load_dotenv(HERE.parent / ".env")  # shared repo-root fallback; per-agent .env wins
     openrouter_key = os.environ.get("OPENROUTER_API_KEY")
     if not openrouter_key:
         sys.exit("ERROR: OPENROUTER_API_KEY not set. Copy .env.example to .env and fill in.")

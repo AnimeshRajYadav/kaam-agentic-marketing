@@ -47,9 +47,13 @@ def _load_dotenv() -> None:
     .env values by setting them in the shell, e.g.:
         OPENROUTER_MODEL=meta-llama/llama-3.3-70b-instruct:free python agent.py ...
     """
-    env_path = ROOT / ".env"
-    if not env_path.exists():
-        return
+    # Per-agent .env first, then the shared repo-root .env as a fallback.
+    for env_path in (ROOT / ".env", ROOT.parent / ".env"):
+        if env_path.exists():
+            _apply_env_file(env_path)
+
+
+def _apply_env_file(env_path: Path) -> None:
     for raw in env_path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:

@@ -55,6 +55,8 @@ EXAMPLES_DIR.mkdir(exist_ok=True)
 FINDINGS_DIR.mkdir(exist_ok=True)
 
 load_dotenv(ROOT / ".env", override=False)
+# Shared fallback: one .env at the repo root serves every agent (per-agent .env wins).
+load_dotenv(ROOT.parent / ".env", override=False)
 
 BASE_URL = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 # Spark output is dense (multi-platform variants, RSA headlines, full TikTok scripts).

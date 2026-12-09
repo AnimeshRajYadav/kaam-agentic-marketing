@@ -62,6 +62,8 @@ FINDINGS_DIR = ROOT / "findings"
 LAST_RUN_PATH = ROOT / "last_run_registry.json"
 
 load_dotenv(ROOT / ".env", override=False)
+# Shared fallback: one .env at the repo root serves every agent (per-agent .env wins).
+load_dotenv(ROOT.parent / ".env", override=False)
 
 
 # ---------------------------------------------------------------------------

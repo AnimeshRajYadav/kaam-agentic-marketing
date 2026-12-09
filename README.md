@@ -103,26 +103,39 @@ marketing_main_agent_starter/
 
 ## Getting started
 
+You need Python 3.11+ and a free [OpenRouter](https://openrouter.ai/keys) API key. Every other integration is optional.
+
 ```bash
 git clone https://github.com/AnimeshRajYadav/kaam-agentic-marketing.git
 cd kaam-agentic-marketing
-./setup_mac.sh                       # creates .venv, installs deps, runs the health check
+./setup_mac.sh            # macOS/Linux: builds .venv, installs deps, runs the health check, creates .env
+```
 
-# configure one agent (repeat for each one you use)
-cp brand_strategy_agent_starter/.env.example brand_strategy_agent_starter/.env
-# then add your OPENROUTER_API_KEY and TAVILY_API_KEY to that .env
+Open `.env` and set `OPENROUTER_API_KEY`. That one file at the repo root serves every agent. If you need different settings for one agent, put a `.env` inside that agent's folder and it takes priority.
 
-# run a single agent
+```bash
 source .venv/bin/activate
+
+# run one agent
 python brand_strategy_agent_starter/agent.py
 
-# or run the full department for one business
+# or run the whole department for one business
 python marketing_main_agent_starter/orchestrator.py --startup <slug> --mode full
 ```
 
 Orchestrator modes: `full`, `chain --agents lumen,scribe`, `audit`, `brief`, `status`.
 
-The free OpenRouter models work for trying it out. Integrations such as Ayrshare, Apollo, HubSpot and Pipeboard are optional: agents skip any integration whose key isn't set, and social posting stays in draft mode until a business's profile key is configured.
+Integrations such as Ayrshare, Apollo, HubSpot and Pipeboard are optional: agents skip any integration whose key isn't set, and social posting stays in draft mode until a business's profile key is configured. For multi-business social posting, copy `social_media_agent_starter/businesses.example.json` to `businesses.json`.
+
+## Security
+
+The repo contains no credentials, and each user supplies their own. `.env` files are git-ignored, GitHub secret scanning and push protection are switched on, and an optional pre-commit hook blocks keys before they're committed:
+
+```bash
+pip install pre-commit && pre-commit install
+```
+
+Set a credit limit on your OpenRouter key so a leak can't run up a bill. See [SECURITY.md](SECURITY.md).
 
 ## Tech
 
